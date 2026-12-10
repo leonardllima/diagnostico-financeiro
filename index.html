@@ -493,6 +493,16 @@ tfoot td,tr.tot td{background:#f8f9fa!important;color:#202124!important;border-t
 #cf-prev{margin-top:12px}
 #cf-prev .kpi .v{font-size:20px!important}
 .r-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px}.r-tag.in{background:var(--green-soft,#e6f4ea);color:var(--green)}.r-tag.out{background:var(--danger-soft);color:var(--danger)}
+
+/*juros do cheque especial*/
+.cf-jur{grid-column:1/-1;background:var(--danger-soft);border:1px solid var(--danger);border-radius:8px;padding:8px 10px}
+.cf-jur label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.4px}
+.cf-jur input{border-color:var(--danger)!important}.cf-jur .s{display:block;margin-top:4px;font-size:11.5px;color:var(--fg)}
+tr.jur td{color:var(--danger)!important;background:var(--danger-soft)!important}tr.jur td:first-child{font-weight:700}
+tr.jur td .tag,tr.jur td .r-tag{background:var(--danger);color:#fff}
+.grid tr.jur td.stk{color:var(--danger)!important;background:var(--danger-soft)!important}
+@media print{tr.jur td{color:#c5221f!important;background:#fce8e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.chqbar{background:var(--danger-soft)!important;border-color:var(--danger)!important}
 </style></head><body>
 <header class="topbar" id="topbar">
   <button class="icon-btn" id="menu-btn" type="button" aria-label="Ocultar menu lateral" title="Mostrar / ocultar menu" aria-controls="side" aria-expanded="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
@@ -528,6 +538,7 @@ tfoot td,tr.tot td{background:#f8f9fa!important;color:#202124!important;border-t
   </div>
 </aside>
 <div class="wrap" id="main">
+  <div class="autobar chqbar" id="chqbar" hidden role="status"><span id="chqbar-t"></span><span class="dact"><button class="btn" type="button" id="chq-ok">Sim, confere</button><button class="ghost" type="button" id="chq-no">Não, vou informar o saldo do banco</button></span></div>
   <div class="autobar" id="dvbar" hidden><span id="dvbar-t"></span><span class="dact"><button class="btn" type="button" data-dv="conn">Conectar</button><button class="btn" type="button" data-dv="novo" hidden>Ver e restaurar</button><button class="ghost" type="button" data-dv="keep" hidden>Manter os dados deste aparelho</button></span></div>
   <div class="autobar" id="autobar" hidden><span id="autobar-t"></span><button class="btn" type="button" data-au="perm">Reativar backup automático</button></div>
   <label class="refsel" id="refsel" for="ref">Mês de referência <select id="ref"></select></label>
@@ -539,7 +550,9 @@ tfoot td,tr.tot td{background:#f8f9fa!important;color:#202124!important;border-t
         <div class="kpi cf-in"><div class="l">Quanto tem no banco agora</div>
           <form id="cf-form" class="cf-f" novalidate>
             <label for="cf-val" class="sr">Quanto tem no banco agora (R$)</label><input id="cf-val" inputmode="decimal" autocomplete="off" placeholder="Ex.: 1.234,56 (use - se negativo)">
-            <label for="cf-data" class="sr">Data do saldo</label><input id="cf-data" type="date" title="Data do saldo informado (o app considera o que foi marcado até essa data)">
+            <label for="cf-data" class="sr">Data do saldo</label><input id="cf-data" type="date" title="Data do saldo informado">
+            <div class="cf-jur" id="cf-jur" hidden><label for="cf-juros">Saldo negativo: juros do cheque especial (R$)<input id="cf-juros" inputmode="decimal" autocomplete="off" placeholder="Ex.: 45,90 (deixe vazio se não houver)"></label>
+              <span class="s">O valor entra como despesa do mês, em vermelho, em Contas do mês, Lançamentos, Projeção e relatório.</span></div>
             <div class="cf-bt"><button class="btn" id="cf-ok" type="submit">Conferir</button><button class="ghost" id="cf-limpar" type="button" hidden>Limpar</button></div>
           </form>
           <div class="s" id="cf-msg" role="status" aria-live="polite">Digite o saldo que aparece no app do banco e toque em Conferir.</div></div>
@@ -956,7 +969,7 @@ function valid(o){if(o&&o.minimo!=null&&!(o.minimo>=0))o.minimo=0;if(o&&!o.pagos
   o.itens.every(x=>x&&CATS.some(c=>c.id===x.cat)&&typeof x.nome==='string'&&x.v&&typeof x.v==='object'&&(!x.o||typeof x.o==='object'))}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))return o}catch(e){}const c=clone(SEED);valid(c);return c}
 let storageOk=true,rev=0;
-function persist(){rev++;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_dirty','1');storageOk=true}catch(e){storageOk=false;say('Atenção: o navegador não permitiu salvar. Use o Backup (JSON) para não perder os dados.','err')}try{agendarAuto()}catch(e){}}
+function persist(){try{chqSync()}catch(e){}rev++;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_dirty','1');storageOk=true}catch(e){storageOk=false;say('Atenção: o navegador não permitiu salvar. Use o Backup (JSON) para não perder os dados.','err')}try{agendarAuto()}catch(e){}}
 function savePrev(){try{localStorage.setItem(KPREV,JSON.stringify(S))}catch(e){}$('undo').hidden=false}
 function hasPrev(){try{return !!localStorage.getItem(KPREV)}catch(e){return false}}
 const mk=i=>{const y=+S.inicio.slice(0,4),m=+S.inicio.slice(5,7)-1+i;return (y+Math.floor(m/12))+'-'+String((m%12)+1).padStart(2,'0')};
@@ -1031,6 +1044,9 @@ function chartStack(ks,a,b){const W=760,H=260,tot=a.map((x,i)=>x+b[i]),sc=nice(0
 /* ---------- insights ---------- */
 function ranges(ks,pred){const out=[];let a=-1;ks.forEach((k,i)=>{if(pred(i)){if(a<0)a=i}else if(a>=0){out.push([a,i-1]);a=-1}});if(a>=0)out.push([a,ks.length-1]);return out}
 function insights(R){const ks=R.ks,ref0=ref,n=ks.length,L=[],sd=R.saldo.map(r2);
+  {const J=S.itens.filter(isJur),jm=r2(sum(J.map(x=>x.v[ks[ref0]]||0))),jt=r2(sum(J.map(x=>sum(ks.map(k=>x.v[k]||0)))));
+    {const u=chqEmUso();if(u>0)L.push(['bad','Cheque especial em uso: <b>'+brl.format(u)+'</b> a cobrir. Os próximos recebimentos que você marcar cobrem esse valor primeiro, como o banco faz.'])}
+    if(jt>0)L.push(['bad','Juros do cheque especial: <b>'+brl.format(jm)+'</b> em '+mlab(ks[ref0])+(jt>jm?' e <b>'+brl.format(jt)+'</b> em todo o período':'')+'. Cada mês no negativo gera esse custo extra.'])}
   const neg=ranges(ks,i=>sd[i]<0);
   if(!neg.length)L.push(['ok','O saldo fica positivo no fim de todos os meses, de <b>'+mlab(ks[0])+'</b> a <b>'+mlab(ks[n-1])+'</b>.']);
   else{const mi=sd.indexOf(Math.min(...sd));
@@ -1057,17 +1073,64 @@ function insights(R){const ks=R.ks,ref0=ref,n=ks.length,L=[],sd=R.saldo.map(r2);
 const kcls=l=>{const s=String(l).toLowerCase();return /já pago|já recebido|^pago|^recebido|quitad/.test(s)?'':/emprést|devedor|juros/.test(s)?' k-emp':/receit|receb|entrad/.test(s)?' k-rec':/despes|pagar|saíd|dívid|atraso|déficit|deficit|venc/.test(s)?' k-desp':/saldo|resultado|sobra|caixa/.test(s)?' k-saldo':''};
 function kpi(l,v,cls,sub){return '<div class="kpi'+kcls(l)+'"><div class="l">'+l+'</div><div class="v '+(cls||'')+'">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>'}
 /* ---------- conferência do saldo atual com o banco ---------- */
+const isJur=x=>!!x&&tipoKey(x)==='JUROS_CHEQUE';
+const isChq=x=>!!x&&(isJur(x)||tipoKey(x)==='CHEQUE'||!!x.cheque||!!x.chequeCred);
+const jurCls=x=>isChq(x)?' jur':'';
+/* ---------- cheque especial ----------
+   Saldo negativo no banco = dinheiro emprestado pelo banco. O app registra:
+   - CHEQUE ESPECIAL (CRÉDITO DO BANCO): entrada já recebida, do valor usado;
+   - CHEQUE ESPECIAL (VALOR A COBRIR): conta a pagar do mesmo valor, que entra em "falta pagar".
+   Cada recebimento marcado depois disso cobre primeiro o valor a cobrir (como o banco faz). */
+const chqItem=()=>S.itens.find(x=>x.cheque),chqCredItem=()=>S.itens.find(x=>x.chequeCred);
+function chqEmUso(){const x=chqItem();return x?Math.max(0,r2(sum(keys().map(k=>(x.v[k]||0)-paidAmt(x,k))))):0}
+function marcaRecebidos(){S.itens.forEach(x=>{if(x.cat==='RECEITA')keys().forEach(k=>pays(x.id,k).forEach(r=>{r.cb=1}))})}
+function setCred(k,v,d){let c=chqCredItem();if(!c){if(!(v>0))return;c={id:newId(),cat:'RECEITA',tipo:'RECEITA',nome:'CHEQUE ESPECIAL (CRÉDITO DO BANCO)',base:'CHEQUE ESPECIAL (CRÉDITO DO BANCO)',v:{},o:{},chequeCred:1};S.itens.push(c)}
+  const pk=pkey(c.id,k);if(v>0.004){c.v[k]=r2(v);c.o[k]='Dinheiro do banco usado no cheque especial (sai do saldo negativo)';const L=S.pagos[pk]||[];S.pagos[pk]=[{d:(L[0]&&L[0].d)||d,v:r2(v),cb:1}];if(!S.vencs[pk])S.vencs[pk]=d}
+  else{delete c.v[k];delete c.o[k];delete S.pagos[pk];delete S.vencs[pk]}}
+function lancaCheque(c){const ks=keys();let k=c.d.slice(0,7);if(ks.indexOf(k)<0)k=ks[ks[0]>k?0:ks.length-1];
+  const alvo=c.v<0?r2(-c.v):0,uso=chqEmUso(),d=r2(alvo-uso);if(Math.abs(d)<0.005)return null;
+  let x=chqItem();if(!x){if(!(d>0))return null;x={id:newId(),cat:'EMPRESTIMO',tipo:'CHEQUE',nome:'CHEQUE ESPECIAL (VALOR A COBRIR)',base:'CHEQUE ESPECIAL (VALOR A COBRIR)',v:{},o:{},cheque:1};S.itens.push(x)}
+  marcaRecebidos();
+  if(d>0){x.v[k]=r2((x.v[k]||0)+d);x.o[k]='Atualizado na conferência de '+dbr(c.d)+' (banco em '+brl.format(c.v)+')';if(!S.vencs[pkey(x.id,k)])S.vencs[pkey(x.id,k)]=c.d;setCred(k,x.v[k],c.d)}
+  else{let r=-d;for(const kk of ks.slice().reverse()){const ab=r2((x.v[kk]||0)-paidAmt(x,kk));if(ab<=0.004)continue;const t=Math.min(ab,r);x.v[kk]=r2(x.v[kk]-t);r=r2(r-t);
+      if(x.v[kk]<=0.004){delete x.v[kk];delete S.vencs[pkey(x.id,kk)]}else x.o[kk]='Atualizado na conferência de '+dbr(c.d)+' (banco em '+brl.format(c.v)+')';setCred(kk,x.v[kk]||0,c.d);if(r<=0.004)break}}
+  return {k,alvo,uso,d}}
+/* roda a cada gravação: recebimentos novos cobrem o cheque especial; recebimentos desfeitos devolvem a cobertura */
+function chqSync(){const x=chqItem();if(!x)return;const ks=keys(),hj=dkey(new Date()),usadoDe=src=>r2(sum(ks.map(kk=>sum((S.pagos[pkey(x.id,kk)]||[]).filter(q=>q.src===src).map(q=>q.v)))));let desf=0;const cob=[];
+  ks.forEach(k=>{const pk=pkey(x.id,k),L=S.pagos[pk];if(!L)return;
+    for(let i=L.length-1;i>=0;i--){const r=L[i];if(!r.src)continue;const a=r.src.split('|'),rx=S.itens.find(y=>y.id===a[0]),rec=rx?paidAmt(rx,a[1]):0,us=usadoDe(r.src);
+      if(us>rec+0.004){const t=Math.min(r.v,r2(us-rec));r.v=r2(r.v-t);desf=r2(desf+t);if(r.v<=0.004)L.splice(i,1)}}
+    if(!L.length)delete S.pagos[pk]});
+  const cobre=(rx,k,livre,d)=>{for(const kk of ks){if(livre<=0.004)break;const ab=r2((x.v[kk]||0)-paidAmt(x,kk));if(ab<=0.004)continue;const t=r2(Math.min(ab,livre));
+      (S.pagos[pkey(x.id,kk)]=S.pagos[pkey(x.id,kk)]||[]).push({d:d||hj,v:t,src:pkey(rx.id,k),auto:'cobertura'});livre=r2(livre-t);cob.push({n:rx.nome,v:t})}};
+  /* depois de desfazer: o que sobrou livre dos recebimentos já marcados (após o cheque) volta a cobrir, na ordem das datas */
+  const d0=desf;let re=0;if(desf>0){const R=[];S.itens.forEach(rx=>{if(rx.cat!=='RECEITA'||rx.chequeCred)return;ks.forEach(k=>{const L=pays(rx.id,k).filter(r=>r.cb===2);if(L.length)R.push({rx,k,d:L[0].d||'',v:r2(sum(L.map(r=>Number(r.v)||0)))})})});
+    R.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).forEach(o=>{const livre=r2(o.v-usadoDe(pkey(o.rx.id,o.k)));if(livre>0.004)cobre(o.rx,o.k,livre,o.d)});re=r2(sum(cob.map(c=>c.v)));cob.length=0}
+  S.itens.forEach(rx=>{if(rx.cat!=='RECEITA'||rx.chequeCred)return;ks.forEach(k=>pays(rx.id,k).forEach(r=>{if(r.cb)return;r.cb=2;let livre=Number(r.v)||0;
+    for(const kk of ks){if(livre<=0.004)break;const ab=r2((x.v[kk]||0)-paidAmt(x,kk));if(ab<=0.004)continue;const t=r2(Math.min(ab,livre));
+      (S.pagos[pkey(x.id,kk)]=S.pagos[pkey(x.id,kk)]||[]).push({d:r.d||hj,v:t,src:pkey(rx.id,k),auto:'cobertura'});livre=r2(livre-t);cob.push({n:rx.nome,v:t})}}))});
+  if(cob.length)S.chqFlag={t:new Date().toISOString(),tipo:'cob',v:r2(sum(cob.map(o=>o.v))),n:cob.map(o=>o.n).filter((v,i,a)=>a.indexOf(v)===i).join(', ')};
+  else if(d0>0)S.chqFlag={t:new Date().toISOString(),tipo:'desf',v:d0,re}}
+function chqBar(){const b=$('chqbar');if(!b)return;const f=S.chqFlag;b.hidden=!f;if(!f)return;const A=saldoApp(dkey(new Date())),u=chqEmUso(),cont=r2(A.saldo-u);
+  $('chqbar-t').innerHTML=(f.tipo==='cob'?'<b>Cheque especial coberto:</b> '+brl.format(f.v)+' de <b>'+esc(f.n)+'</b> foram usados para cobrir o saldo negativo, como o banco faz.':'<b>Recebimento desfeito:</b> a cobertura de '+brl.format(f.v)+' do cheque especial também foi desfeita'+(f.re>0?', e '+brl.format(f.re)+' de outro recebimento já marcado passou a cobrir o cheque especial':'')+'.')+
+    ' Agora o saldo na conta deve ser <b class="'+(cont<0?'neg':'pos')+'">'+brl.format(cont)+'</b>'+(u>0?' (ainda falta cobrir '+brl.format(u)+' do cheque especial)':'')+'. Isso confere com o banco?'}
+function jurosAuto(){return S.itens.find(x=>x.jurosAuto)}
+function lancaJuros(c,j){const ks=keys();let k=c.d.slice(0,7);if(ks.indexOf(k)<0)k=ks[ks[0]>k?0:ks.length-1];let x=jurosAuto();
+  if(!(j>0)){if(x&&x.v[k]&&x.o&&/conferência/.test(x.o[k]||'')){delete x.v[k];delete x.o[k];delete S.vencs[pkey(x.id,k)]}return null}
+  if(!x){x={id:newId(),cat:'EMPRESTIMO',tipo:'JUROS_CHEQUE',nome:'JUROS DO CHEQUE ESPECIAL',base:'JUROS DO CHEQUE ESPECIAL',v:{},o:{},jurosAuto:1};S.itens.push(x)}
+  x.v[k]=r2(j);x.o=x.o||{};x.o[k]='Informado na conferência de '+dbr(c.d)+' (saldo do banco '+brl.format(c.v)+')';
+  const fim=new Date(+k.slice(0,4),+k.slice(5,7),0);S.vencs[pkey(x.id,k)]=dkey(fim);return k}
 const dkey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const dbr=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—';
-function saldoApp(dt){let rec=0,pag=0;const fut=[];
-  Object.keys(S.pagos).forEach(pk=>{const a=pk.split('|'),x=S.itens.find(i=>i.id===a[0]);if(!x)return;(S.pagos[pk]||[]).forEach(r=>{const v=Number(r.v)||0;if(r.d&&r.d>dt){fut.push({x,k:a[1],r});return}if(x.cat==='RECEITA')rec+=v;else pag+=v})});
-  const ini=S.saldoInicial||0;return {ini,rec:r2(rec),pag:r2(pag),saldo:r2(ini+rec-pag),fut}}
+function saldoApp(dt){let rec=0,pag=0,chq=0,cob=0;const fut=[];
+  Object.keys(S.pagos).forEach(pk=>{const a=pk.split('|'),x=S.itens.find(i=>i.id===a[0]);if(!x)return;(S.pagos[pk]||[]).forEach(r=>{const v=Number(r.v)||0;if(x.chequeCred)chq+=v;else if(x.cheque)cob+=v;else if(x.cat==='RECEITA')rec+=v;else pag+=v})});
+  const ini=S.saldoInicial||0;return {ini,rec:r2(rec),pag:r2(pag),chq:r2(chq),cob:r2(cob),saldo:r2(ini+rec-pag+chq-cob),fut}}
 /* saldo se tudo que venceu até a data tivesse acontecido como previsto (mais o que já foi marcado antes de vencer) */
 function previstoAte(dt){let s=S.saldoInicial||0;const lim=new Date(+dt.slice(0,4),+dt.slice(5,7)-1,+dt.slice(8,10));
-  keys().forEach(k=>S.itens.forEach(x=>{const val=x.v[k]||0,raw=r2(sum(pays(x.id,k).filter(r=>!r.d||r.d<=dt).map(r=>Number(r.v)||0)));if(!val&&!raw)return;const due=dueDate(x,k),venceu=due?due<=lim:k<=dt.slice(0,7);
+  keys().forEach(k=>S.itens.forEach(x=>{const val=x.v[k]||0,raw=r2(sum(pays(x.id,k).map(r=>Number(r.v)||0)));if(!val&&!raw)return;const due=dueDate(x,k),venceu=due?due<=lim:k<=dt.slice(0,7);
     s+=(x.cat==='RECEITA'?1:-1)*(venceu?Math.max(val,raw):raw)}));return r2(s)}
 function cfPool(dt){const P=[],lim=new Date(+dt.slice(0,4),+dt.slice(5,7)-1,+dt.slice(8,10)),ate=new Date(lim.getTime()+15*864e5);
-  keys().forEach(k=>S.itens.forEach(x=>{const val=x.v[k]||0,all=pays(x.id,k),recs=all.filter(r=>!r.d||r.d<=dt),raw=r2(sum(recs.map(r=>Number(r.v)||0))),s=x.cat==='RECEITA'?1:-1,due=dueDate(x,k),R=x.cat==='RECEITA';
+  keys().forEach(k=>S.itens.forEach(x=>{if(x.cheque||x.chequeCred)return;const val=x.v[k]||0,all=pays(x.id,k),recs=all,raw=r2(sum(recs.map(r=>Number(r.v)||0))),s=x.cat==='RECEITA'?1:-1,due=dueDate(x,k),R=x.cat==='RECEITA';
     if(!val&&!all.length)return;const rawAll=r2(sum(all.map(r=>Number(r.v)||0))),falta=r2(val-rawAll),base={x,k,due};let dup=false;
     if(falta>0.004){const venceu=due?due<=lim:k<=dt.slice(0,7);
       if(venceu)P.push(Object.assign({pr:1,ef:s*falta,v:falta,act:'pg',sit:(due?'Venceu em '+dstr(due):'É deste mês (sem dia definido)')+' e não está marcada como '+(R?'recebida':'paga')+(raw>0?' (só parte foi marcada)':''),dica:R?'Se o dinheiro já caiu, marque como recebido.':'Se já pagou, marque como pago.'},base));
@@ -1076,7 +1139,7 @@ function cfPool(dt){const P=[],lim=new Date(+dt.slice(0,4),+dt.slice(5,7)-1,+dt.
       if(vist[ch]){dup=true;P.push(Object.assign({pr:0,ef:-s*v,v,act:'edit',sit:'Lançamento repetido: há mais de um registro de '+brl.format(v)+(R?' recebido':' pago')+' nesta conta ('+dbr(r.d)+')',dica:'Se foi lançado duas vezes, apague um dos registros em Editar.'},base))}
       else P.push(Object.assign({pr:5,ef:-s*v,v,act:'edit',sit:(R?'Marcado como recebido':'Marcado como pago')+' em '+dbr(r.d)+(r.auto?' (registro automático do empréstimo)':''),dica:R?'Pode não ter caído nesta conta.':'Pode ter sido pago por outra conta, cartão ou dinheiro, ou ainda não ter saído.'},base));vist[ch]=1});
     if(!dup&&raw>val+0.004&&val>0)P.push(Object.assign({pr:3,ef:-s*r2(raw-val),v:r2(raw-val),act:'edit',sit:'Marcado '+brl.format(raw)+' para um valor previsto de '+brl.format(val)+' ('+brl.format(r2(raw-val))+' a mais)',dica:'Confira se o valor marcado está certo.'},base));
-    all.filter(r=>r.d&&r.d>dt).forEach(r=>{const v=Number(r.v)||0;P.push(Object.assign({pr:2,ef:s*v,v,act:'edit',sit:(R?'Recebimento':'Pagamento')+' marcado com data futura ('+dbr(r.d)+'), por isso não entra no saldo de '+dbr(dt),dica:'Se já aconteceu, corrija a data em Editar.'},base))})}));
+}));
   return P.sort((a,b)=>a.pr-b.pr||(a.due&&b.due?Math.abs(a.due-lim)-Math.abs(b.due-lim):0))}
 function cfBusca(dif,P){const tol=0.011,out=[],used=new Set(),key=c=>c.map(e=>P.indexOf(e)).sort().join(',');
   const add=(c,t)=>{const kk=key(c);if(used.has(kk))return;used.add(kk);out.push({c,t})};
@@ -1088,26 +1151,27 @@ function cfBusca(dif,P){const tol=0.011,out=[],used=new Set(),key=c=>c.map(e=>P.
   return out.slice(0,6)}
 /* hoje: saldo pelo que foi marcado + o que ainda falta entrar e sair até o fim do mês atual */
 function hojeInfo(){const h=new Date(),hj=dkey(h),k=hj.slice(0,7),ks=keys(),A=saldoApp(hj),dentro=ks.indexOf(k)>=0,hz=new Date(h.getFullYear(),h.getMonth(),h.getDate());
-  let fr=0,fp=0,nr=0,np=0,at=0,adiant=0;
-  ks.forEach(kk=>S.itens.forEach(x=>{const val=x.v[kk]||0,pg=r2(sum(pays(x.id,kk).filter(r=>!r.d||r.d<=hj).map(r=>Number(r.v)||0))),R_=x.cat==='RECEITA';
+  let fr=0,fp=0,nr=0,np=0,at=0,adiant=0,agR=0,agP=0;
+  ks.forEach(kk=>S.itens.forEach(x=>{const all=pays(x.id,kk),val=x.v[kk]||0,pg=r2(sum(all.map(r=>Number(r.v)||0))),pgAll=r2(sum(all.map(r=>Number(r.v)||0))),R_=x.cat==='RECEITA';
     if(kk>k){if(pg)adiant+=(R_?1:-1)*pg;return}
-    const f=r2(val-pg);if(f<=0.004)return;if(R_){fr+=f;nr++}else{fp+=f;np++}const d=dueDate(x,kk);if(d?d<hz:kk<k)at++}));
-  fr=r2(fr);fp=r2(fp);return {hj,k,A,dentro,fr,fp,nr,np,at,adiant:r2(adiant),fim:r2(A.saldo+fr-fp),ultimo:new Date(h.getFullYear(),h.getMonth()+1,0)}}
+    const f=r2(val-pg);if(f<=0.004)return;const ag=r2(Math.min(f,pgAll-pg));if(R_){fr+=f;agR+=ag}else{fp+=f;agP+=ag}
+    if(val-pgAll>0.004){if(R_)nr++;else{np++;const d=dueDate(x,kk);if(d&&d<hz)at++}}}));
+  fr=r2(fr);fp=r2(fp);return {hj,k,A,dentro,fr,fp,nr,np,at,agR:r2(agR),agP:r2(agP),adiant:r2(adiant),fim:r2(A.saldo+fr-fp),ultimo:new Date(h.getFullYear(),h.getMonth()+1,0)}}
 function renderConf(){const c=S.conf&&typeof S.conf==='object'?S.conf:null,hj=dkey(new Date()),dt=(c&&c.d)||hj,A=saldoApp(dt),prev=previstoAte(dt);
   $('cf-hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
-  $('cf-app').innerHTML='<div class="l">Saldo '+(dt!==hj?'em '+dbr(dt):'hoje')+' pelo app</div><div class="v '+(A.saldo<0?'neg':'')+'">'+brl.format(A.saldo)+'</div><div class="s">ponto de partida '+brl.format(A.ini)+' <b class="pos">+ recebido '+brl.format(A.rec)+'</b> <b class="neg">− pago '+brl.format(A.pag)+'</b></div>';
+  $('cf-app').innerHTML='<div class="l">Saldo '+(dt!==hj?'em '+dbr(dt):'hoje')+' pelo app</div><div class="v '+(A.saldo<0?'neg':'')+'">'+brl.format(A.saldo)+'</div><div class="s">ponto de partida '+brl.format(A.ini)+' <b class="pos">+ recebido '+brl.format(A.rec)+'</b> <b class="neg">− pago '+brl.format(A.pag)+'</b>'+(A.chq?' <b class="neg">+ cheque especial usado '+brl.format(A.chq)+'</b>'+(A.cob?' <b>− já coberto '+brl.format(A.cob)+'</b>':''):'')+(()=>{const u=chqEmUso();return u>0?'<div class="neg" style="margin-top:4px"><b>Cheque especial em uso: '+brl.format(u)+'</b>. No banco deve aparecer '+brl.format(r2(A.saldo-u))+'. O valor a cobrir já está em "Ainda vai sair".</div>':''})()+'</div>';
   {const H=hojeInfo(),P=$('cf-prev'),fm=H.ultimo.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
-    P.innerHTML=!H.dentro?'':kpi('Ainda vai entrar até '+fm,brl.format(H.fr),H.fr>0?'pos':'',H.nr?H.nr+(H.nr===1?' recebimento':' recebimentos')+' que ainda não marcou':'nada pendente')+
-      kpi('Ainda vai sair até '+fm,brl.format(H.fp),'',H.np?H.np+(H.np===1?' conta':' contas')+' sem marcar como paga'+(H.at?' · <b class="neg">'+H.at+' atrasada'+(H.at===1?'':'s')+'</b>':''):'nada pendente')+
+    P.innerHTML=!H.dentro?'':kpi('Ainda vai entrar até '+fm,brl.format(H.fr),H.fr>0?'pos':'',(H.nr?H.nr+(H.nr===1?' recebimento':' recebimentos')+' que ainda não marcou':H.agR?'':'nada pendente')+(H.agR?(H.nr?' · ':'')+brl.format(H.agR)+' marcado como recebido com data futura':''))+
+      kpi('Ainda vai sair até '+fm,brl.format(H.fp),'',(H.np?H.np+(H.np===1?' conta':' contas')+' sem marcar como paga'+(H.at?' · <b class="neg">'+H.at+' atrasada'+(H.at===1?'':'s')+'</b>':''):H.agP?'':'nada pendente')+(H.agP?(H.np?' · ':'')+'<b>'+brl.format(H.agP)+'</b> marcado como pago com data futura (o dinheiro ainda não saiu)':''))+
       kpi('Deve terminar '+mlab(H.k)+' com',brl.format(H.fim),H.fim<0?'neg':'pos','saldo de hoje + o que vai entrar − o que vai sair');
     P.hidden=!H.dentro;const ini=$('cf-ini');$('cf-ini-s').innerHTML='Ponto de partida: <b>'+money(S.saldoInicial||0)+'</b> no fim de '+mlab(prevKey())+' <span class="lk">alterar</span>';if(!S.saldoInicial&&!ini.dataset.t){ini.open=true;ini.dataset.t='1'}}
-  const iv=$('cf-val'),idt=$('cf-data');if(document.activeElement!==iv)iv.value=c?nf2.format(c.v):'';if(document.activeElement!==idt)idt.value=dt;$('cf-limpar').hidden=!c;
+  const iv=$('cf-val'),idt=$('cf-data'),ij=$('cf-juros');if(document.activeElement!==iv)iv.value=c?nf2.format(c.v):'';if(document.activeElement!==ij)ij.value=c&&c.juros?nf2.format(c.juros):'';$('cf-jur').hidden=!(num(iv.value)<0);if(document.activeElement!==idt)idt.value=dt;$('cf-limpar').hidden=!c;
   const st=$('cf-st'),res=$('cf-res');
   if(!c){st.className='kpi';st.innerHTML='<div class="l">Bate com o banco?</div><div class="v" style="font-size:18px!important">Ainda não conferido</div><div class="s">Depois de digitar o saldo do banco, o app compara com o saldo de hoje e, se não bater, mostra o que pode explicar a diferença.</div>';
     res.innerHTML='';return}
-  const dif=r2(c.v-A.saldo),bate=Math.abs(dif)<0.005;
+  const uso=chqEmUso(),dif=r2(c.v-(A.saldo-uso)),bate=Math.abs(dif)<0.005;
   st.className='kpi '+(bate?'cf-ok':'cf-bad');
-  st.innerHTML='<div class="l">Bate com o banco? <span class="sm">'+dbr(dt)+'</span></div><div class="v '+(bate?'pos':'neg')+'">'+(bate?'Sim, bate':(dif>0?'+':'−')+brl.format(Math.abs(dif)))+'</div><div class="s">'+(bate?'<span class="badge ok">Conferido</span> o banco tem '+brl.format(c.v)+', igual ao app.':'<span class="badge bad">Não bate</span> o banco tem '+brl.format(Math.abs(dif))+(dif>0?' a mais':' a menos')+' que o app.')+'</div>';
+  st.innerHTML='<div class="l">Bate com o banco? <span class="sm">'+dbr(dt)+'</span></div><div class="v '+(bate?'pos':'neg')+'">'+(bate?'Sim, bate':(dif>0?'+':'−')+brl.format(Math.abs(dif)))+'</div><div class="s">'+(bate?'<span class="badge ok">Conferido</span> o banco tem '+brl.format(c.v)+', igual ao app.':'<span class="badge bad">Não bate</span> o banco tem '+brl.format(Math.abs(dif))+(dif>0?' a mais':' a menos')+' que o app.')+(c.v<0?'<div class="neg" style="margin-top:4px"><b>Conta no negativo.</b> '+(c.juros?'Juros de '+brl.format(c.juros)+' lançados como despesa.':'Informe os juros do cheque especial, se houver.')+'</div>':'')+'</div>';
   let h='';
   if(bate){res.innerHTML='';return}
   const P=cfPool(dt),M=cfBusca(dif,P),nm=e=>esc(e.x.nome)+' <span class="sm">'+mlab(e.k)+'</span>',ef=v=>'<b class="'+(v<0?'neg':'pos')+'">'+(v>0?'+':'−')+brl.format(Math.abs(v))+'</b>';
@@ -1141,10 +1205,10 @@ function renderResultado(){const R=calc(),i=ref,k=R.ks[i];
     '<div><span class="n"><b>Total de despesas</b></span><b>'+brl.format(tot)+'</b><span class="p"></span></div></div>':'<div class="empty">Sem despesas lançadas em '+mlab(k)+'.</div>';
   const tr=sum(R.rec),td=sum(R.desp);
   $('r-pan').innerHTML='<tbody>'+[['Total que entra no período',brl.format(tr)]].concat(TREC.concat([['RECEITA','Outras receitas']]).map(t=>[' • '+t[1],r2(sum(R.ks.map(kk=>S.itens.filter(x=>tipoKey(x)===t[0]&&x.cat==='RECEITA').reduce((a,x)=>a+(x.v[kk]||0),0))))]).filter(r=>r[1]>0).map(r=>[r[0],brl.format(r[1])])).concat(TDESP.map(t=>[t[1],r2(sum(R.ks.map(kk=>S.itens.filter(x=>tipoKey(x)===t[0]&&x.cat!=='RECEITA').reduce((a,x)=>a+(x.v[kk]||0),0))))]).filter(r=>r[1]>0).map(r=>[r[0],brl.format(r[1])])).concat([
-    ['Total que sai no período',brl.format(td)],['Meses que terminam no negativo',R.saldo.filter(v=>r2(v)<0).length+' de '+R.ks.length]]).concat((S.minimo||0)>0?[['Meses abaixo do mínimo ('+brl.format(S.minimo)+')',R.saldo.filter(v=>r2(v)>=0&&r2(v)<S.minimo).length+' de '+R.ks.length]]:[]).map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+
+    ['Total que sai no período',brl.format(td)],['Meses que terminam no negativo',R.saldo.filter(v=>r2(v)<0).length+' de '+R.ks.length]]).concat((S.minimo||0)>0?[['Meses abaixo do mínimo ('+brl.format(S.minimo)+')',R.saldo.filter(v=>r2(v)>=0&&r2(v)<S.minimo).length+' de '+R.ks.length]]:[]).map(r=>'<tr'+(/Juros do cheque/.test(r[0])?' class="jur"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+
     '</tbody><tfoot><tr><td>Saldo no fim de '+mlab(R.ks[R.ks.length-1])+'</td><td>'+money(R.saldo[R.ks.length-1])+'</td></tr></tfoot>';
   {const PX=proximos(true),sh=PX.slice(0,10);
-    $('r-prox').innerHTML=sh.length?'<div class="scroll"><table class="num"><thead><tr><th>Conta</th><th></th><th>Data</th><th>Situação</th><th>Valor que falta</th><th></th></tr></thead><tbody>'+sh.map(c=>{const R_=c.x.cat==='RECEITA';return '<tr'+(c.atraso?' class="late"':'')+'><td>'+esc(c.x.nome)+' <span class="sm">'+mlab(c.k)+'</span></td><td><span class="r-tag '+(R_?'in':'out')+'">'+(R_?'Entra':'Sai')+'</span></td><td>'+dstr(c.dt)+'</td><td>'+
+    $('r-prox').innerHTML=sh.length?'<div class="scroll"><table class="num"><thead><tr><th>Conta</th><th></th><th>Data</th><th>Situação</th><th>Valor que falta</th><th></th></tr></thead><tbody>'+sh.map(c=>{const R_=c.x.cat==='RECEITA';return '<tr class="'+(c.atraso?'late':'')+jurCls(c.x)+'"><td>'+esc(c.x.nome)+' <span class="sm">'+mlab(c.k)+'</span></td><td><span class="r-tag '+(R_?'in':'out')+'">'+(R_?'Entra':'Sai')+'</span></td><td>'+dstr(c.dt)+'</td><td>'+
       (c.atraso?'<span class="badge bad">'+(R_?'Atrasada':'Atrasada')+' há '+(-c.diff)+(c.diff===-1?' dia':' dias')+'</span>':c.diff===0?'<span class="badge warn">'+(R_?'é hoje':'vence hoje')+'</span>':'<span class="muted">daqui a '+c.diff+(c.diff===1?' dia':' dias')+'</span>')+(c.st==='parcial'?' <span class="badge warn">só parte '+(R_?'recebida':'paga')+'</span>':'')+'</td><td><b>'+brl.format(c.falta)+'</b></td>'+
       '<td class="nw"><button class="pgbtn" type="button" data-pg="'+c.x.id+'|'+c.k+'">'+(R_?'Marcar recebido':'Marcar pago')+'</button> <button class="pgbtn" type="button" data-edit="'+c.x.id+'|'+c.k+'">Editar</button></td></tr>'}).join('')+'</tbody></table></div>'+
       (PX.length>sh.length?'<p class="foot" style="margin-top:6px">Mais '+(PX.length-sh.length)+' conta'+(PX.length-sh.length===1?'':'s')+' na aba Contas do mês.</p>':''):'<div class="empty">Nada para pagar ou receber nos próximos 7 dias, e nada atrasado.</div>'}
@@ -1195,7 +1259,7 @@ function tabelaContas(V,k,rec){const filt=filtroAtivo();
   const st=v=>v.st==='pago'?'<span class="badge ok">'+(rec?'Recebido':'Pago')+'</span>':(v.st==='parcial'?'<span class="badge warn">Parcial</span> ':'')+(v.atraso?'<span class="badge '+(rec?'warn':'bad')+'">'+(rec?'Atrasado':'Em atraso')+' ('+(-v.diff)+(v.diff===-1?' dia)':' dias)')+'</span>':v.diff===null?'<span class="muted">sem data</span>':v.diff<0?'':v.diff===0?'<span class="badge warn">'+(rec?'previsto hoje':'vence hoje')+'</span>':'<span class="muted">em '+v.diff+(v.diff===1?' dia':' dias')+'</span>');
   if(!V.length)return '<tbody><tr><td class="empty">'+(filt?'Nenhum resultado para o filtro.':(rec?'Nenhuma receita lançada em ':'Nenhum gasto lançado em ')+mlab(k)+'.')+'</td></tr></tbody>';
   return '<thead><tr><th>'+(rec?'Fonte':'Credor')+'</th><th>Tipo</th><th>'+(rec?'Data prevista':'Vencimento')+'</th><th>Situação</th><th>'+(rec?'Previsto':'Valor')+'</th><th>'+(rec?'Recebido':'Pago')+'</th><th>Falta</th><th></th></tr></thead><tbody>'+
-    V.map(v=>{const id=v.x.id+'|'+k;return '<tr'+(v.atraso&&!rec?' class="late"':'')+'><td>'+esc(v.x.nome)+(obsOf(v.x,k)?'<div class="muted" style="font-size:11px;white-space:normal">'+esc(obsOf(v.x,k))+'</div>':'')+'</td><td><span class="tag">'+tipoLab(v.x)+'</span></td><td>'+dstr(v.dt)+'</td><td>'+st(v)+'</td><td>'+brl.format(v.val)+'</td><td>'+(v.pg>0?brl.format(v.pg):'<span class="muted">—</span>')+'</td><td>'+(v.falta>0?'<b>'+brl.format(v.falta)+'</b>':'<span class="pos">quitado</span>')+'</td>'+
+    V.map(v=>{const id=v.x.id+'|'+k;return '<tr class="'+(v.atraso&&!rec?'late':'')+jurCls(v.x)+'"><td>'+esc(v.x.nome)+(obsOf(v.x,k)?'<div class="muted" style="font-size:11px;white-space:normal">'+esc(obsOf(v.x,k))+'</div>':'')+'</td><td><span class="tag">'+tipoLab(v.x)+'</span></td><td>'+dstr(v.dt)+'</td><td>'+st(v)+'</td><td>'+brl.format(v.val)+'</td><td>'+(v.pg>0?brl.format(v.pg):'<span class="muted">—</span>')+'</td><td>'+(v.falta>0?'<b>'+brl.format(v.falta)+'</b>':'<span class="pos">quitado</span>')+'</td>'+
       '<td><button class="pgbtn'+(v.st==='pago'?' on':'')+'" type="button" data-pg="'+id+'">'+(v.st==='pago'?(rec?'Recebido ✓ (desfazer)':'Pago ✓ (desfazer)'):(rec?'Receber restante':'Pagar restante'))+'</button> <button class="pgbtn" type="button" data-edit="'+id+'">Editar</button></td></tr>'}).join('')+
     '</tbody><tfoot><tr><td colspan="4">Total'+(filt?' (filtrado)':' do mês')+'</td><td>'+brl.format(sum(V.map(v=>v.val)))+'</td><td>'+brl.format(sum(V.map(v=>v.pg)))+'</td><td>'+brl.format(sum(V.map(v=>v.falta)))+'</td><td></td></tr></tfoot>'}
 function fluxoMes(k){const i=keys().indexOf(k),R=calc(),ini=r2(R.antes[i]);
@@ -1208,12 +1272,13 @@ function renderFluxo(k){const F=fluxoMes(k),ng=F.L.filter(e=>e.s<0),filt=filtroA
   $('r-flx').innerHTML=F.L.length?'<div class="kpis num" style="margin-bottom:10px">'+kpi('Entradas previstas',brl.format(te),'pos',F.L.filter(e=>e.rec).length+' lançamento(s)')+kpi('Saídas previstas',brl.format(ts),'',F.L.filter(e=>!e.rec).length+' conta(s)')+kpi('Menor saldo no mês',brl.format(mn),mn<0?'neg':'pos',ng.length?'fica negativo em '+(ng[0].c.dt?dstr(ng[0].c.dt):'fim do mês'):'nunca fica negativo')+kpi('Saldo ao fim do mês',brl.format(F.fim),F.fim<0?'neg':'pos','começa em '+brl.format(F.ini))+'</div>'+(filt?'<p class="foot" style="margin:-4px 0 10px">Com filtro ativo, a tabela abaixo mostra só os movimentos filtrados; estes indicadores e o saldo previsto continuam considerando o mês inteiro.</p>':'')+
     (ng.length?'<ul class="insights" style="margin-bottom:10px"><li class="bad">O dinheiro na conta fica negativo a partir de <b>'+(ng[0].c.dt?dstr(ng[0].c.dt):'fim do mês')+'</b>, com a conta <b>'+esc(ng[0].c.x.nome)+'</b>. Considere antecipar recebimentos, negociar a data ou pagar depois da próxima entrada.</li></ul>':''):'';
   $('t-flx').innerHTML=F.L.length?'<thead><tr><th>Data</th><th>Movimento</th><th>Descrição</th><th>Valor</th><th>Situação</th><th>Saldo previsto</th><th></th></tr></thead><tbody><tr><td>—</td><td colspan="4">Saldo trazido do mês anterior'+(filt?' <span class="muted">· filtro ativo: '+FL.length+' de '+F.L.length+' movimentos (o saldo previsto considera todos)</span>':'')+'</td><td>'+money(F.ini)+'</td><td></td></tr>'+
-    (FL.length?'':'<tr><td colspan="7" class="empty">Nenhum movimento do fluxo corresponde ao filtro.</td></tr>')+FL.map(e=>{const id=e.c.x.id+'|'+k;return '<tr class="'+(e.rec?'flin':'')+(e.s<0?' flneg':'')+'"><td>'+(e.c.dt?dstr(e.c.dt):'<span class="muted">sem data</span>')+'</td><td>'+(e.rec?'<span class="pos">Entrada</span>':'Saída')+'</td><td style="text-align:left;white-space:normal">'+esc(e.c.x.nome)+' <span class="tag">'+tipoLab(e.c.x)+'</span>'+(obsOf(e.c.x,k)?'<div class="muted" style="font-size:11px">'+esc(obsOf(e.c.x,k))+'</div>':'')+'</td><td>'+(e.rec?'+':'−')+brl.format(e.c.val)+'</td><td>'+stFl(e)+'</td><td><b>'+money(e.s)+'</b></td><td><button class="pgbtn'+(e.c.st==='pago'?' on':'')+'" type="button" data-pg="'+id+'">'+(e.c.st==='pago'?(e.rec?'Recebido ✓ (desfazer)':'Pago ✓ (desfazer)'):(e.rec?'Receber':'Pagar'))+'</button> <button class="pgbtn" type="button" data-edit="'+id+'">Editar</button></td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="empty">Nenhum lançamento em '+mlab(k)+'.</td></tr></tbody>'}
+    (FL.length?'':'<tr><td colspan="7" class="empty">Nenhum movimento do fluxo corresponde ao filtro.</td></tr>')+FL.map(e=>{const id=e.c.x.id+'|'+k;return '<tr class="'+(e.rec?'flin':'')+(e.s<0?' flneg':'')+jurCls(e.c.x)+'"><td>'+(e.c.dt?dstr(e.c.dt):'<span class="muted">sem data</span>')+'</td><td>'+(e.rec?'<span class="pos">Entrada</span>':'Saída')+'</td><td style="text-align:left;white-space:normal">'+esc(e.c.x.nome)+' <span class="tag">'+tipoLab(e.c.x)+'</span>'+(obsOf(e.c.x,k)?'<div class="muted" style="font-size:11px">'+esc(obsOf(e.c.x,k))+'</div>':'')+'</td><td>'+(e.rec?'+':'−')+brl.format(e.c.val)+'</td><td>'+stFl(e)+'</td><td><b>'+money(e.s)+'</b></td><td><button class="pgbtn'+(e.c.st==='pago'?' on':'')+'" type="button" data-pg="'+id+'">'+(e.c.st==='pago'?(e.rec?'Recebido ✓ (desfazer)':'Pago ✓ (desfazer)'):(e.rec?'Receber':'Pagar'))+'</button> <button class="pgbtn" type="button" data-edit="'+id+'">Editar</button></td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="empty">Nenhum lançamento em '+mlab(k)+'.</td></tr></tbody>'}
 function renderContas(){const ks=keys(),k=ks[ref];renderFluxo(k);
   const filt=filtroAtivo(),AD=contasMes(k),AR=contasMes(k,true),FD=fcontas(AD),FR=fcontas(AR),P=resumoLista(filt?FD:AD),fs=$('c-fstat');
   fs.hidden=!filt;if(filt)fs.textContent='Filtro ativo: mostrando '+(FD.length+FR.length)+' de '+(AD.length+AR.length)+' lançamentos de '+mlab(k)+' ('+FD.length+' conta'+(FD.length===1?'':'s')+' e '+FR.length+' receita'+(FR.length===1?'':'s')+'). Os totais abaixo consideram só o que está filtrado.';
   $('h-pag').textContent='Contas de '+mlong(k)+(filt?' (filtradas)':'');
-  $('r-pag').innerHTML=P.n?'<div class="kpis num">'+kpi('Já pago',brl.format(P.pg),'pos',P.nPg+' de '+P.n+' contas quitadas'+(P.nPar?' · '+P.nPar+(P.nPar===1?' parcial':' parciais'):''))+
+  const fut=0;
+  $('r-pag').innerHTML=P.n?'<div class="kpis num">'+kpi('Já pago',brl.format(P.pg),'pos',P.nPg+' de '+P.n+' contas quitadas'+(P.nPar?' · '+P.nPar+(P.nPar===1?' parcial':' parciais'):'')+(fut>0.004?' · <b>'+brl.format(fut)+'</b> com data futura (ainda não saiu da conta)':''))+
     kpi('Falta pagar',brl.format(P.pend),P.pend>0?'':'pos',(P.n-P.nPg)+' '+((P.n-P.nPg)===1?'conta com saldo a pagar':'contas com saldo a pagar'))+
     kpi('Em atraso',brl.format(P.vAtraso),P.vAtraso>0?'neg':'',P.atraso.length?P.atraso.length+' '+(P.atraso.length===1?'conta vencida com saldo':'contas vencidas com saldo'):'nenhuma conta vencida com saldo')+'</div>'+
     '<div class="pgbar" role="img" aria-label="Contas pagas"><span style="width:'+(P.tot>0?P.pg/P.tot*100:0)+'%"></span></div><p class="foot" style="margin-top:6px">'+(P.tot>0?pf.format(P.pg/P.tot):'0,0%')+' do total de '+brl.format(P.tot)+' pago. Registre pagamentos, parciais ou totais, nas tabelas abaixo.</p>':'<div class="empty">'+(filt&&AD.length?'Nenhuma conta corresponde ao filtro.':'Nenhuma conta lançada em '+mlab(k)+'.')+'</div>';
@@ -1384,7 +1449,7 @@ function cellHTML(id,k,v){return '<td class="c"><input class="cell'+((function()
 function renderGrid(){const ALL=keys(),gd=Math.max(0,+val$('g-de')||0),ga=val$('g-ate')===''?ALL.length-1:Math.min(ALL.length-1,+val$('g-ate')),lo=Math.min(gd,ga),hi=Math.max(gd,ga),ks=ALL.slice(lo,hi+1),gt=val$('g-tipo'),lim=lo>0||hi<ALL.length-1;let h='<thead><tr><th class="stk">Item</th>'+ks.map(k=>'<th>'+mlab(k)+'</th>').join('')+'<th>'+(lim?'Total do período todo':'Total')+'</th></tr></thead><tbody>';
   const span=ks.length+2;
   CATS.filter(c=>!gt||c.id===(TIPOS[gt]||{}).cat).forEach(c=>{h+='<tr class="grp"><td class="stk" colspan="1">'+c.nome+'</td><td colspan="'+(span-1)+'"></td></tr>';
-    items(c.id).filter(x=>(!gt||tipoKey(x)===gt)&&matchQ(x.nome,val$('g-q'))).forEach(x=>{h+='<tr><td class="stk">'+esc(x.nome)+(x.venc?'<span class="sm">dia '+x.venc+'</span>':'')+'<button class="del" type="button" data-del="'+x.id+'" aria-label="Excluir '+esc(x.nome)+'">Excluir</button></td>'+
+    items(c.id).filter(x=>(!gt||tipoKey(x)===gt)&&matchQ(x.nome,val$('g-q'))).forEach(x=>{h+='<tr class="'+jurCls(x).trim()+'"><td class="stk">'+esc(x.nome)+(x.venc?'<span class="sm">dia '+x.venc+'</span>':'')+'<button class="del" type="button" data-del="'+x.id+'" aria-label="Excluir '+esc(x.nome)+'">Excluir</button></td>'+
       ks.map(k=>cellHTML(x.id,k,x.v[k])).join('')+'<td data-t="row:'+x.id+'"></td></tr>'});
     if(c.id==='RECEITA'){h+='<tr><td class="stk muted">SALDO ANTERIOR</td>'+ks.map((k,j)=>{const i=lo+j;return i===0?cellHTML('__antes',k,S.saldoInicial):'<td class="c calc" data-t="antes:'+i+'"></td>'}).join('')+'<td></td></tr>';
       h+='<tr class="tot"><td class="stk">TOTAL</td>'+ks.map((k,j)=>'<td data-t="rectot:'+(lo+j)+'"></td>').join('')+'<td data-t="rectot:all"></td></tr>'}
@@ -1410,7 +1475,7 @@ const PARTES=['1ª PARCELA','2ª PARCELA','ADIANTAMENTO','SALDO DO MÊS','13º -
 function fillNames(){const bs=[...new Set(S.itens.filter(x=>tipoKey(x)===$('f-tipo').value).map(x=>x.base||x.nome))];$('f-nomes').innerHTML=bs.map(n=>'<option value="'+esc(n)+'">').join('');$('f-partes').innerHTML=[...new Set(PARTES.concat(S.itens.map(x=>x.parte).filter(Boolean)))].map(n=>'<option value="'+esc(n)+'">').join('');$('l-venc-t').textContent=fmode==='rec'?'Dia previsto do recebimento':'Dia do vencimento';const tot=$('f-vmodo').value==='total';$('l-valor-t').textContent=tot?'Valor total (R$)':'Valor da parcela (R$)'}
 const RENDER={resumo:()=>{renderResultado();renderConf()},contas:renderContas,dividas:renderDividas,emprest:renderEmprest,prior:renderPrior,realizado:renderRealizado,projecao:renderProjecao,simulacao:()=>renderSim(),lanc:renderGrid,coins:()=>{if(window.__coins)window.__coins.render()},dados:()=>{}};
 function renderTab(t){(RENDER[t]||(()=>{}))();labelBtns()}
-function renderAll(o){renderHead();try{bkStatus()}catch(e){}if(tab==='lanc'&&o&&o.skipGrid)updateGrid();else renderTab(tab);labelBtns()}
+function renderAll(o){renderHead();try{chqBar()}catch(e){}try{bkStatus()}catch(e){}if(tab==='lanc'&&o&&o.skipGrid)updateGrid();else renderTab(tab);labelBtns()}
 /* nomes acessíveis para botões repetidos (Editar, Pagar…) */
 function labelBtns(){document.querySelectorAll('[data-edit],[data-pg]').forEach(b=>{const a=(b.dataset.edit||b.dataset.pg).split('|'),x=S.itens.find(i=>i.id===a[0]);if(x){const t=b.textContent.trim()+': '+x.nome+' ('+mlab(a[1])+')';b.setAttribute('aria-label',t);b.title=t}});document.querySelectorAll('[data-empedit],[data-empdel]').forEach(b=>{const x=S.itens.find(i=>i.id===(b.dataset.empedit||b.dataset.empdel));if(x){const t=b.textContent.trim()+': '+x.nome;b.setAttribute('aria-label',t);b.title=t}})}
 let msgT;function say(t,c){if(!$('dform').open){if(t)toast(t,c==='err'?'err':'ok');return}const m=$('msg');m.textContent=t;m.className='msg '+(c||'');clearTimeout(msgT);if(c==='ok')msgT=setTimeout(()=>{m.textContent=''},6000)}
@@ -1448,15 +1513,19 @@ const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 
 /* ---------- eventos ---------- */
 $('f').addEventListener('submit',addEntry);
-$('cf-form').addEventListener('submit',e=>{e.preventDefault();const v=num($('cf-val').value),d=$('cf-data').value||dkey(new Date()),m=$('cf-msg');
+const cfJurUI=()=>{const v=num($('cf-val').value);$('cf-jur').hidden=!(v<0)};$('cf-val').addEventListener('input',cfJurUI);
+$('cf-form').addEventListener('submit',e=>{e.preventDefault();const v=num($('cf-val').value),d=$('cf-data').value||dkey(new Date()),m=$('cf-msg'),jt=$('cf-juros').value.trim(),j=v<0&&jt?num(jt):0;
+  if(v<0&&jt&&(isNaN(j)||j<0)){m.className='s err';m.textContent='Informe os juros como um valor positivo, ex.: 45,90';$('cf-juros').focus();return}
   if(isNaN(v)){m.className='s err';m.textContent='Informe um valor válido, ex.: 1.234,56';$('cf-val').focus();return}
-  savePrev();S.conf={v:r2(v),d,em:new Date().toISOString()};persist();renderConf();m.className='s';m.textContent='Conferido em '+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'. O resultado se atualiza sozinho quando você marcar pagamentos.';try{bkStatus()}catch(x){}});
+  savePrev();S.conf={v:r2(v),d,em:new Date().toISOString(),juros:j>0?r2(j):0};const kj=v<0?lancaJuros(S.conf,j):null,kc=lancaCheque(S.conf);persist();renderAll();m.className='s';m.textContent='Conferido em '+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'.'+(kc&&kc.alvo>0?' Cheque especial a cobrir: '+brl.format(kc.alvo)+(kc.uso>0?' (atualizado, era '+brl.format(kc.uso)+')':'')+'.':kc?' Cheque especial coberto.':'')+(kj?' Juros de '+brl.format(j)+' lançados como despesa de '+mlab(kj)+'.':'')+(kc||kj?'':' O resultado se atualiza sozinho quando você marcar pagamentos.');try{bkStatus()}catch(x){}});
 $('cf-limpar').addEventListener('click',()=>{savePrev();delete S.conf;persist();renderConf();const m=$('cf-msg');m.className='s';m.textContent='Conferência apagada.'});
+$('chq-ok').addEventListener('click',()=>{delete S.chqFlag;persist();chqBar();toast('Obrigado! Saldo confirmado.','ok')});
+$('chq-no').addEventListener('click',()=>{delete S.chqFlag;persist();chqBar();setTab('resumo');const v=$('cf-val');v.value='';$('cf-data').value=dkey(new Date());$('cf-box').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>v.focus(),300);toast('Digite o saldo que aparece no banco e toque em Conferir.','ok')});
 $('cf-res').addEventListener('click',e=>{const pb=e.target.closest('[data-cfpg]');
   if(pb){const a=pb.dataset.cfpg.split('|'),x=S.itens.find(i=>i.id===a[0]);if(!x)return;const f=r2((x.v[a[1]]||0)-paidAmt(x,a[1]));if(f<=0.004)return;const c=S.conf||{},hj=dkey(new Date()),d=c.d&&c.d<hj?c.d:hj;
     savePrev();(S.pagos[pkey(x.id,a[1])]=S.pagos[pkey(x.id,a[1])]||[]).push({d,v:f});persist();renderAll();toast(x.nome+' marcado como '+(x.cat==='RECEITA'?'recebido':'pago')+' ('+brl.format(f)+', em '+dbr(d)+').','ok');return}
   const aj=e.target.closest('#cf-ajuste');if(aj){if(aj.dataset.arm!=='1'){aj.dataset.arm='1';aj.classList.add('arm');aj.textContent='Confirmar o ajuste?';setTimeout(()=>{if(aj.isConnected){aj.dataset.arm='0';aj.classList.remove('arm');renderConf()}},4000);return}
-    const c=S.conf;if(!c)return;const A=saldoApp(c.d),dif=r2(c.v-A.saldo);if(Math.abs(dif)<0.005)return;const ks=keys();let k=c.d.slice(0,7);if(ks.indexOf(k)<0)k=ks[Math.max(0,Math.min(ks.length-1,ks[0]>k?0:ks.length-1))];
+    const c=S.conf;if(!c)return;const A=saldoApp(c.d),dif=r2(c.v-(A.saldo-chqEmUso()));if(Math.abs(dif)<0.005)return;const ks=keys();let k=c.d.slice(0,7);if(ks.indexOf(k)<0)k=ks[Math.max(0,Math.min(ks.length-1,ks[0]>k?0:ks.length-1))];
     savePrev();const nome='AJUSTE DE CONFERÊNCIA '+dbr(c.d),it={id:newId(),cat:dif>0?'RECEITA':'FIXO',tipo:dif>0?'RECEITA':'FIXO',nome,base:nome,v:{},o:{}};it.v[k]=Math.abs(dif);it.o[k]='Diferença entre o saldo do banco e o do app na conferência de '+dbr(c.d);
     S.itens.push(it);S.pagos[pkey(it.id,k)]=[{d:c.d,v:Math.abs(dif)}];persist();renderAll();toast('Ajuste lançado ('+(dif>0?'receita':'despesa')+' de '+brl.format(Math.abs(dif))+' em '+mlab(k)+'). Agora o app bate com o banco.','ok')}});
 $('saldo-ant').addEventListener('change',()=>{const raw=$('saldo-ant').value.trim(),v=raw===''?0:num(raw);const m=$('saldo-msg');if(isNaN(v)){m.className='msg err';m.textContent='Valor inválido.';return}savePrev();S.saldoInicial=r2(v);persist();renderAll();m.className='msg ok';m.textContent=S.saldoInicial?'Ponto de partida atualizado para '+brl.format(S.saldoInicial)+'.':'Ponto de partida zerado.';setTimeout(()=>{m.textContent=''},5000)});
@@ -1587,19 +1656,23 @@ $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 function buildReport(){const R=calc(),ks=R.ks,i=ref,k=ks[i],P=resumoPag(k),PR=resumoPag(k,true),D=divItems().sort((a,b)=>b.rest-a.rest),tot=r2(sum(D.map(d=>d.rest))),gen=new Date().toLocaleDateString('pt-BR'),L=insights(R);
   const stTxt=c=>c.st==='pago'?'Quitado':c.atraso?(c.st==='parcial'?'Parcial, em atraso':'Em atraso'):c.st==='parcial'?'Parcial':'Pendente';
   const tabC=(V,rec)=>V.length?'<table class="num"><thead><tr><th>'+(rec?'Fonte':'Credor')+'</th><th>'+(rec?'Data prevista':'Vencimento')+'</th><th>Situação</th><th>Valor</th><th>'+(rec?'Recebido':'Pago')+'</th><th>Falta</th></tr></thead><tbody>'+
-    V.sort((a,b)=>(!a.dt)-(!b.dt)||(a.dt-b.dt)).map(c=>'<tr><td>'+esc(c.x.nome)+' <span class="muted">('+esc(tipoLab(c.x))+')</span>'+(obsOf(c.x,c.k)?'<br><span class="muted">'+esc(obsOf(c.x,c.k))+'</span>':'')+'</td><td>'+dstr(c.dt)+'</td><td>'+stTxt(c)+'</td><td>'+brl.format(c.val)+'</td><td>'+brl.format(c.pg)+'</td><td>'+brl.format(c.falta)+'</td></tr>').join('')+
+    V.sort((a,b)=>(!a.dt)-(!b.dt)||(a.dt-b.dt)).map(c=>'<tr class="'+jurCls(c.x).trim()+'"><td>'+esc(c.x.nome)+' <span class="muted">('+esc(tipoLab(c.x))+')</span>'+(obsOf(c.x,c.k)?'<br><span class="muted">'+esc(obsOf(c.x,c.k))+'</span>':'')+'</td><td>'+dstr(c.dt)+'</td><td>'+stTxt(c)+'</td><td>'+brl.format(c.val)+'</td><td>'+brl.format(c.pg)+'</td><td>'+brl.format(c.falta)+'</td></tr>').join('')+
     '</tbody><tfoot><tr><td colspan="3">Total</td><td>'+brl.format(sum(V.map(c=>c.val)))+'</td><td>'+brl.format(sum(V.map(c=>c.pg)))+'</td><td>'+brl.format(sum(V.map(c=>c.falta)))+'</td></tr></tfoot></table>':'<p class="foot">Nenhum lançamento neste mês.</p>';
   const sec=(t,b)=>'<section class="rsec"><h2>'+t+'</h2>'+b+'</section>';
   let h='<div class="rhead"><h1>DIAGNÓSTICO FINANCEIRO</h1><div class="sub">Período: '+mlong(ks[0])+' a '+mlong(ks[ks.length-1])+' · Mês de referência: '+mlong(k)+' · Gerado em '+gen+'</div></div>';
-  h+=sec('Resultado de '+mlong(k),'<div class="kpis num">'+kpi('Vai entrar',brl.format(R.rec[i]))+kpi('Vai sair',brl.format(R.desp[i]))+kpi(r2(R.res[i])<0?'Falta no mês':'Sobra do mês','<span class="'+(r2(R.res[i])<0?'neg':'')+'">'+brl.format(R.res[i])+'</span>')+kpi('Saldo no fim do mês','<span class="'+(r2(R.saldo[i])<0?'neg':'')+'">'+brl.format(R.saldo[i])+'</span>')+(()=>{const H=hojeInfo();return kpi('Saldo hoje pelo app','<span class="'+(H.A.saldo<0?'neg':'')+'">'+brl.format(H.A.saldo)+'</span>','','em '+dbr(H.hj)+': ponto de partida + recebido − pago')})()+'</div>');
+  h+=sec('Resultado de '+mlong(k),'<div class="kpis num">'+kpi('Vai entrar',brl.format(R.rec[i]))+kpi('Vai sair',brl.format(R.desp[i]))+kpi(r2(R.res[i])<0?'Falta no mês':'Sobra do mês','<span class="'+(r2(R.res[i])<0?'neg':'')+'">'+brl.format(R.res[i])+'</span>')+kpi('Saldo no fim do mês','<span class="'+(r2(R.saldo[i])<0?'neg':'')+'">'+brl.format(R.saldo[i])+'</span>')+(()=>{const jm=r2(sum(S.itens.filter(isJur).map(x=>x.v[k]||0)));return jm>0?kpi('Juros do cheque especial','<span class="neg">'+brl.format(jm)+'</span>','','despesa do mês por saldo negativo'):''})()+(()=>{const H=hojeInfo();return kpi('Saldo hoje pelo app','<span class="'+(H.A.saldo<0?'neg':'')+'">'+brl.format(H.A.saldo)+'</span>','','em '+dbr(H.hj)+': ponto de partida + recebido − pago')})()+'</div>');
   {const rows=[].concat(TREC.concat([['RECEITA','Outras receitas']]).map(t=>['Receita',t[1],t[0]]),TDESP.map(t=>['Despesa',t[1],t[0]])).map(a=>[a[0],a[1],r2(S.itens.filter(x=>tipoKey(x)===a[2]&&(x.cat==='RECEITA')===(a[0]==='Receita')).reduce((s,x)=>s+(x.v[k]||0),0))]).filter(r=>r[2]>0);
-    h+=sec('Lançamentos de '+mlong(k)+' por tipo',rows.length?'<table class="num"><thead><tr><th>Natureza</th><th>Tipo</th><th>Valor</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+brl.format(r[2])+'</td></tr>').join('')+'</tbody></table>':'<p class="foot">Nenhum lançamento neste mês.</p>')}
+    h+=sec('Lançamentos de '+mlong(k)+' por tipo',rows.length?'<table class="num"><thead><tr><th>Natureza</th><th>Tipo</th><th>Valor</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(/Juros do cheque/.test(r[1])?' class="jur"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+brl.format(r[2])+'</td></tr>').join('')+'</tbody></table>':'<p class="foot">Nenhum lançamento neste mês.</p>')}
   {const E=emprestItems('emp'),hj=new Date();hj.setHours(0,0,0,0);if(E.length){const et=r2(sum(E.map(o=>o.tot))),ep=r2(sum(E.map(o=>o.pago)));
     const esd=r2(sum(E.map(o=>o.sd)));h+=sec('Empréstimos: todas as operações','<table class="num"><thead><tr><th>Operação</th><th>Juros a.m.</th><th>Parcelas pagas</th><th>Parcela atual</th><th>Pago</th><th>Restante em parcelas</th><th>Saldo devedor</th><th>Quita em</th></tr></thead><tbody>'+E.sort((a,b)=>b.sd-a.sd).map(o=>'<tr><td>'+esc(o.x.nome)+'</td><td>'+(o.inf?(o.inf.semTaxa?'não inf.':nf2.format(o.inf.taxa)+'%'):'—')+'</td><td>'+(o.inf?o.inf.pagas+' de '+o.x.emp.n:o.nPag+' de '+o.n)+'</td><td>'+brl.format((o.parc.find(p=>p.k===k)||{val:0}).val)+'</td><td>'+brl.format(o.pago)+'</td><td>'+brl.format(o.rest)+'</td><td>'+brl.format(o.sd)+'</td><td>'+(o.rest>0.004?mlab(o.last.k):'Quitado')+'</td></tr>').join('')+'</tbody><tfoot><tr><td colspan="4">Total</td><td>'+brl.format(ep)+'</td><td>'+brl.format(et-ep)+'</td><td>'+brl.format(esd)+'</td><td></td></tr></tfoot></table>');
     E.forEach(o=>{const e=!!o.inf;h+='<section class="rsec compact"><h2>Empréstimo: '+esc(o.x.nome)+' ('+(e?o.inf.pagas+' de '+o.x.emp.n:o.nPag+' de '+o.n)+' parcelas pagas · saldo devedor '+brl.format(o.sd)+')</h2><table class="num"><thead><tr>'+(e?'<th>Nº</th>':'')+'<th>Mês</th><th>Vencimento</th><th>Parcela</th>'+(e?'<th>Juros</th><th>Amortização</th><th>Saldo devedor</th>':'')+'<th>Pago</th><th>Falta</th><th>Situação</th></tr></thead><tbody>'+o.parc.map(p=>'<tr>'+(e?'<td>'+(p.cr?p.cr.num:'—')+'</td>':'')+'<td>'+mlab(p.k)+'</td><td>'+dstr(p.dt)+'</td><td>'+brl.format(p.val)+'</td>'+(e?'<td>'+(p.cr?brl.format(p.cr.juros):'—')+'</td><td>'+(p.cr?brl.format(p.cr.amort):'—')+'</td><td>'+(p.cr?brl.format(p.cr.saldo):'—')+'</td>':'')+'<td>'+brl.format(p.pg)+'</td><td>'+brl.format(p.falta)+'</td><td>'+(p.st==='pago'?'Paga':p.st==='parcial'?'Parcial':(p.falta>0.004&&p.dt&&p.dt<hj?'Em atraso':'A pagar'))+'</td></tr>').join('')+'</tbody></table></section>'})}}
   {const P=prioData(i);h+=sec('O que pagar primeiro em '+mlong(k),'<p>Caixa disponível: <b>'+brl.format(P.fundos)+'</b> · Falta pagar: <b>'+brl.format(P.faltaDesp)+'</b> · '+(P.deficit>0.004?'Déficit: <b>'+brl.format(P.deficit)+'</b>':'Sobra: <b>'+brl.format(P.sobra)+'</b>')+'</p>'+(P.ordem.length?'<table class="num"><thead><tr><th>#</th><th>Credor</th><th>Tipo</th><th>Vencimento</th><th>Falta pagar</th><th>Recomendação</th></tr></thead><tbody>'+P.ordem.map(o=>'<tr><td>'+o.n+'</td><td>'+esc(o.c.x.nome)+'</td><td>'+tipoLab(o.c.x)+'</td><td>'+dstr(o.c.dt)+'</td><td>'+brl.format(o.c.falta)+'</td><td>'+({pagar:'Pagar integral',parcial:'Pagar parcial ('+brl.format(o.pago)+')',adiar:'Negociar / adiar'})[o.acao]+'</td></tr>').join('')+'</tbody></table><p class="foot">Critério: fixos essenciais, cheque especial, cartão, empréstimos e crediário; vencidas primeiro. Sugestão automática: confirme condições com os credores.</p>':'<p class="foot">Nenhuma conta a pagar neste mês.</p>'))}
+  {const X=chqItem();if(X){const mx=ks.filter(m=>X.v[m]>0);if(mx.length)h+=sec('Cheque especial','<p>Em uso agora (a cobrir): <b class="neg">'+brl.format(chqEmUso())+'</b></p><table class="num"><thead><tr><th>Mês</th><th>Usado (a cobrir)</th><th>Coberto</th><th>Falta cobrir</th><th>Observação</th></tr></thead><tbody>'+
+    mx.map(m=>'<tr class="jur"><td>'+mlab(m)+'</td><td>'+brl.format(X.v[m])+'</td><td>'+brl.format(paidAmt(X,m))+'</td><td>'+brl.format(Math.max(0,r2(X.v[m]-paidAmt(X,m))))+'</td><td style="text-align:left">'+esc(obsOf(X,m)||'')+'</td></tr>').join('')+'</tbody></table>')}}
+  {const J=S.itens.filter(isJur),ms=ks.filter(m=>J.some(x=>x.v[m]>0));if(ms.length)h+=sec('Juros do cheque especial','<table class="num"><thead><tr><th>Mês</th><th>Juros</th><th>Pago</th><th>Observação</th></tr></thead><tbody>'+
+    ms.map(m=>{const v=r2(sum(J.map(x=>x.v[m]||0))),pg=r2(sum(J.map(x=>paidAmt(x,m)))),ob=J.map(x=>obsOf(x,m)).filter(Boolean).join(' · ');return '<tr class="jur"><td>'+mlab(m)+'</td><td>'+brl.format(v)+'</td><td>'+brl.format(pg)+'</td><td style="text-align:left">'+esc(ob)+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td>Total</td><td>'+brl.format(r2(sum(ms.map(m=>sum(J.map(x=>x.v[m]||0))))))+'</td><td></td><td></td></tr></tfoot></table>')}
   h+=sec('Pontos de atenção','<ul class="insights">'+L.map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('')+'</ul>');
-  {const F=fluxoMes(k);h+=sec('Fluxo de '+mlong(k)+': recebimentos x vencimentos',F.L.length?'<table class="num"><thead><tr><th>Data</th><th>Movimento</th><th>Descrição</th><th>Valor</th><th>Saldo previsto</th></tr></thead><tbody><tr><td>—</td><td colspan="3">Saldo trazido do mês anterior</td><td>'+money(F.ini)+'</td></tr>'+F.L.map(e=>'<tr><td>'+(e.c.dt?dstr(e.c.dt):'sem data')+'</td><td>'+(e.rec?'Entrada':'Saída')+'</td><td>'+esc(e.c.x.nome)+'</td><td>'+(e.rec?'+':'−')+brl.format(e.c.val)+'</td><td>'+money(e.s)+'</td></tr>').join('')+'</tbody></table>':'<p class="foot">Nenhum lançamento neste mês.</p>')}
+  {const F=fluxoMes(k);h+=sec('Fluxo de '+mlong(k)+': recebimentos x vencimentos',F.L.length?'<table class="num"><thead><tr><th>Data</th><th>Movimento</th><th>Descrição</th><th>Valor</th><th>Saldo previsto</th></tr></thead><tbody><tr><td>—</td><td colspan="3">Saldo trazido do mês anterior</td><td>'+money(F.ini)+'</td></tr>'+F.L.map(e=>'<tr class="'+jurCls(e.c.x).trim()+'"><td>'+(e.c.dt?dstr(e.c.dt):'sem data')+'</td><td>'+(e.rec?'Entrada':'Saída')+'</td><td>'+esc(e.c.x.nome)+'</td><td>'+(e.rec?'+':'−')+brl.format(e.c.val)+'</td><td>'+money(e.s)+'</td></tr>').join('')+'</tbody></table>':'<p class="foot">Nenhum lançamento neste mês.</p>')}
   h+=sec('Contas a pagar em '+mlong(k),tabC(contasMes(k),false));
   h+=sec('Receitas de '+mlong(k),tabC(contasMes(k,true),true));
   h+=sec('Dívidas por credor (restante a pagar de '+mlab(k)+' em diante)','<table class="num"><thead><tr><th>Credor</th><th>Tipo</th><th>Parcela do mês</th><th>Restante a pagar</th><th>% do restante</th><th>Quita em</th></tr></thead><tbody>'+
