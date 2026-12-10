@@ -1,6 +1,6 @@
 /* Diagnóstico Financeiro - funciona sem internet.
    Os dados ficam no aparelho (localStorage); aqui só guardamos os arquivos do app. */
-const VERSAO='diag-v1';
+const VERSAO='diag-v2';
 const ARQS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSAO).then(c=>c.addAll(ARQS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSAO).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

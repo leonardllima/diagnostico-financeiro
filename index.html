@@ -1687,7 +1687,7 @@ window.addEventListener('beforeunload',e=>{if(autoT){clearTimeout(autoT);autoT=n
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(autoT){clearTimeout(autoT);autoT=null;autoSave()}if(dvT){clearTimeout(dvT);dvT=null;dvSalvar(true)}}else if(document.visibilityState==='visible'&&dvLig()&&dvTokOk())dvVerifica()});
 
 /* ================= Google Drive (app instalado no celular ou aberto pelo endereço https) ================= */
-const DRIVE_CID_PADRAO='';/* opcional: cole aqui o ID do cliente para não precisar informar em cada aparelho */
+const DRIVE_CID_PADRAO='410100190533-tjqfcvg38kn1lhkdkgsmio19fpjn94s0.apps.googleusercontent.com';/* opcional: cole aqui o ID do cliente para não precisar informar em cada aparelho */
 const DRV_OK=location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const GD='https://www.googleapis.com/drive/v3/files',GU='https://www.googleapis.com/upload/drive/v3/files',PASTA='Diagnóstico Financeiro - Backups',ULT='DIAGNOSTICO_backup_ULTIMO.json';
 const dget=k=>lget('diag_drive_'+k),dset=(k,v)=>{try{v==null?localStorage.removeItem('diag_drive_'+k):localStorage.setItem('diag_drive_'+k,v)}catch(e){}};
