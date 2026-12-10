@@ -479,6 +479,20 @@ tfoot td,tr.tot td{background:#f8f9fa!important;color:#202124!important;border-t
 #dvbar .dact{display:flex;flex-wrap:wrap;gap:6px}
 #dv-lista table td:last-child{text-align:right;white-space:nowrap}#dv-lista table td:first-child{text-align:left}
 .b-inst{background:var(--green)!important;border-color:var(--green)!important}
+
+/*Resumo simplificado*/
+.cf-out{margin-top:10px}
+@media (max-width:600px){#r-prox .scroll{overflow:visible}#r-prox table,#r-prox tbody{display:block;min-width:0!important;width:100%}#r-prox thead{display:none}
+ #r-prox tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+ #r-prox td{display:block;border:0!important;padding:1px 4px!important;text-align:left!important;background:transparent!important;white-space:normal}
+ #r-prox td:nth-child(2){text-align:right!important}#r-prox td:nth-child(5){grid-column:1/-1;text-align:right!important;font-size:15px}#r-prox td:nth-child(6){grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+ #r-prox tr.late{background:var(--danger-soft)}}.cf-out summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--blue)}
+.cf-ini{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.cf-ini summary{cursor:pointer;font-size:13px;color:var(--fg)}.cf-ini summary b{color:var(--fg)}.cf-ini summary .lk{color:var(--blue);font-weight:700;margin-left:6px}
+.cf-ini .filters{margin:10px 0 2px}
+#cf-prev{margin-top:12px}
+#cf-prev .kpi .v{font-size:20px!important}
+.r-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px}.r-tag.in{background:var(--green-soft,#e6f4ea);color:var(--green)}.r-tag.out{background:var(--danger-soft);color:var(--danger)}
 </style></head><body>
 <header class="topbar" id="topbar">
   <button class="icon-btn" id="menu-btn" type="button" aria-label="Ocultar menu lateral" title="Mostrar / ocultar menu" aria-controls="side" aria-expanded="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
@@ -519,29 +533,32 @@ tfoot td,tr.tot td{background:#f8f9fa!important;color:#202124!important;border-t
   <label class="refsel" id="refsel" for="ref">Mês de referência <select id="ref"></select></label>
 
   <section class="panel" id="p-resumo" role="tabpanel" aria-labelledby="t-resumo">
-    <div class="filters" style="margin-bottom:0"><label for="saldo-ant"><span id="saldo-ant-t">Saldo do mês anterior (R$)</span><input id="saldo-ant" inputmode="decimal" autocomplete="off" placeholder="0,00 (use - para saldo negativo)"></label>
-      <span class="foot" id="saldo-ant-d" style="align-self:center;max-width:520px">Saldo que sobrou (ou faltou) antes do primeiro mês. A partir daí, o saldo de cada mês passa automaticamente para o seguinte.</span><span class="msg ok" id="saldo-msg" role="status" aria-live="polite"></span></div>
-    <div><h2>Resultado do mês</h2><div class="kpis num" id="r-kpis"></div></div>
-    <div id="cf-box"><h2>Saldo atual e conferência com o banco <span class="sm">pelo que você marcou como recebido e pago</span></h2>
+    <div id="cf-box"><h2>Seu dinheiro hoje <span class="sm" id="cf-hoje"></span></h2>
       <div class="kpis num cf-kpis">
         <div class="kpi k-saldo" id="cf-app"></div>
-        <div class="kpi cf-in"><div class="l">Saldo real no banco</div>
+        <div class="kpi cf-in"><div class="l">Quanto tem no banco agora</div>
           <form id="cf-form" class="cf-f" novalidate>
-            <label for="cf-val" class="sr">Saldo real no banco (R$)</label><input id="cf-val" inputmode="decimal" autocomplete="off" placeholder="Ex.: 1.234,56 (use - se negativo)">
+            <label for="cf-val" class="sr">Quanto tem no banco agora (R$)</label><input id="cf-val" inputmode="decimal" autocomplete="off" placeholder="Ex.: 1.234,56 (use - se negativo)">
             <label for="cf-data" class="sr">Data do saldo</label><input id="cf-data" type="date" title="Data do saldo informado (o app considera o que foi marcado até essa data)">
             <div class="cf-bt"><button class="btn" id="cf-ok" type="submit">Conferir</button><button class="ghost" id="cf-limpar" type="button" hidden>Limpar</button></div>
           </form>
-          <div class="s" id="cf-msg" role="status" aria-live="polite">Informe o saldo que aparece no banco hoje.</div></div>
+          <div class="s" id="cf-msg" role="status" aria-live="polite">Digite o saldo que aparece no app do banco e toque em Conferir.</div></div>
         <div class="kpi" id="cf-st"></div>
       </div>
+      <div class="kpis num cf-kpis" id="cf-prev"></div>
       <div id="cf-res" aria-live="polite"></div>
+      <details class="cf-ini" id="cf-ini"><summary><span id="cf-ini-s">Ponto de partida</span></summary>
+      <div class="filters" style="margin-bottom:0"><label for="saldo-ant"><span id="saldo-ant-t">Saldo do mês anterior (R$)</span><input id="saldo-ant" inputmode="decimal" autocomplete="off" placeholder="0,00 (use - para saldo negativo)"></label>
+      <span class="foot" id="saldo-ant-d" style="align-self:center;max-width:560px"></span><span class="msg ok" id="saldo-msg" role="status" aria-live="polite"></span></div>
+      </details>
     </div>
-    <div class="cols">
-      <div><h2>Composição das despesas</h2><div id="r-comp"></div></div>
-      <div><h2>Panorama do período</h2><div class="scroll"><table class="num" id="r-pan"></table></div></div>
-    </div>
-    <div><h2>Próximos vencimentos <span class="sm">próximos 7 dias e atrasadas</span></h2><div id="r-prox"></div></div>
+    <div><h2>Contas para pagar e receber <span class="sm">atrasadas e dos próximos 7 dias</span></h2><div id="r-prox"></div></div>
+    <div><h2 id="r-h">Planejamento do mês</h2><div class="kpis num" id="r-kpis"></div><p class="foot" id="r-nota" hidden></p></div>
     <div><h2>Pontos de atenção</h2><ul class="insights" id="r-ins"></ul></div>
+    <div class="cols">
+      <div><h2>Para onde vai o dinheiro do mês</h2><div id="r-comp"></div></div>
+      <div><h2>Resumo de todo o período</h2><div class="scroll"><table class="num" id="r-pan"></table></div></div>
+    </div>
   </section>
 
   <section class="panel" id="p-contas" role="tabpanel" aria-labelledby="t-contas" hidden>
@@ -630,7 +647,7 @@ tfoot td,tr.tot td{background:#f8f9fa!important;color:#202124!important;border-t
     <div><h2>Receitas e despesas por mês</h2>
       <div class="legend"><span><i style="background:var(--green)"></i>Receitas</span><span><i style="background:var(--danger)"></i>Despesas</span></div>
       <div class="chart" id="c-rd"></div></div>
-    <div><h2>Saldo acumulado</h2>
+    <div><h2>Saldo no fim de cada mês</h2>
       <div class="legend"><span><i style="background:var(--green)"></i>Saldo positivo</span><span><i style="background:var(--danger)"></i>Saldo negativo</span><span id="lg-min" hidden><i style="background:var(--k3)"></i>Abaixo do saldo mínimo</span></div>
       <div class="chart" id="c-saldo"></div></div>
     <div><h2>Projeção mês a mês</h2><div class="scroll"><table class="num" id="t-proj"></table></div></div>
@@ -659,7 +676,7 @@ tfoot td,tr.tot td{background:#f8f9fa!important;color:#202124!important;border-t
         <div class="simres num" id="q-res"></div>
         <p class="foot" style="margin-top:10px">Simula pagar de uma vez o que falta de um cartão ou empréstimo. O valor para quitar traz as parcelas futuras a valor presente pela taxa informada. Os lançamentos reais não mudam.</p>
       </div></div>
-    <div><h2>Saldo acumulado com a simulação</h2>
+    <div><h2>Saldo no fim do mês com a simulação</h2>
       <div class="legend"><span><i style="background:var(--green)"></i>Saldo positivo</span><span><i style="background:var(--danger)"></i>Saldo negativo</span><span id="lg-sim" hidden><i style="background:var(--blue)"></i>Com a simulação</span></div>
       <div class="chart" id="c-sim"></div></div>
   </section>
@@ -690,7 +707,7 @@ tfoot td,tr.tot td{background:#f8f9fa!important;color:#202124!important;border-t
       </details></div>
     <div><h2>Meta de saldo mínimo</h2>
       <div class="filters"><label for="minimo">Saldo mínimo desejado (R$)<input id="minimo" inputmode="decimal" autocomplete="off" placeholder="0,00 (desligado)"></label><span class="msg ok" id="min-msg" role="status" aria-live="polite"></span></div>
-      <p class="foot" style="margin-top:8px">Os meses em que o saldo acumulado ficar abaixo desse valor, sem chegar a ser negativo, aparecem destacados em amarelo nos gráficos e na tabela da Projeção, e como alerta no Resumo. Deixe em branco para desligar.</p></div>
+      <p class="foot" style="margin-top:8px">Os meses que terminarem com saldo abaixo desse valor, sem chegar a ser negativo, aparecem destacados em amarelo nos gráficos e na tabela da Projeção, e como alerta no Resumo. Deixe em branco para desligar.</p></div>
     <div><h2>Relatório</h2>
       <button class="ghost" id="imprimir2" type="button">Gerar relatório para imprimir ou salvar em PDF</button>
       <p class="foot" style="margin-top:8px">Abre a janela de impressão do navegador. Escolha "Salvar como PDF" no destino.</p></div>
@@ -955,7 +972,7 @@ function quitInfo(x,em,taxa){const ks=keys(),i=(taxa||0)/100;let n=0,soma=0,pv=0
 function calc(o){o=o||{};const ks=keys(),n=ks.length,R={ks,rec:[],fix:[],car:[],emp:[],desp:[],antes:[],saldo:[],res:[],recReal:[],despReal:[],saldoReal:[]};
   let prev=S.saldoInicial||0,prevR=S.saldoInicial||0;
   const qx=o.quit?S.itens.find(x=>x.id===o.quit.id):null,qi=qx?o.quit.em:-1,qinfo=qx?quitInfo(qx,qi,o.quit.taxa):null;
-  for(let i=0;i<n;i++){const k=ks[i],val=x=>(qx&&x===qx)?(i<qi?(x.v[k]||0):i===qi?qinfo.pre+qinfo.pv:0):(x.v[k]||0),s=c=>items(c).reduce((a,x)=>a+val(x),0);
+  for(let i=0;i<n;i++){const k=ks[i],val=x=>(qx&&x===qx)?(i<qi?Math.max(x.v[k]||0,paidAmt(x,k)):i===qi?qinfo.pre+qinfo.pv:0):Math.max(x.v[k]||0,paidAmt(x,k)),s=c=>items(c).reduce((a,x)=>a+val(x),0);
     let rec=s('RECEITA');if(o.extra&&i>=o.de)rec+=o.extra;if(o.aporte&&i===o.em)rec+=o.aporte;
     const fix=s('FIXO'),car=s('CARTAO'),emp=s('EMPRESTIMO'),desp=fix+car+emp,saldo=prev+rec-desp;
     const rr=S.itens.filter(x=>x.cat==='RECEITA').reduce((a,x)=>a+paidAmt(x,k),0),dr=S.itens.filter(x=>x.cat!=='RECEITA').reduce((a,x)=>a+paidAmt(x,k),0);prevR=prevR+rr-dr;
@@ -980,7 +997,7 @@ function contasMes(k,rec){const h=new Date();h.setHours(0,0,0,0);
 function resumoPag(k,rec){return resumoLista(contasMes(k,rec))}
 function resumoLista(C){const tot=r2(sum(C.map(c=>c.val))),pg=r2(sum(C.map(c=>c.pg))),at=C.filter(c=>c.atraso);
   return {C,tot,pg,pend:r2(tot-pg),nPg:C.filter(c=>c.st==='pago').length,nPar:C.filter(c=>c.st==='parcial').length,n:C.length,atraso:at,vAtraso:r2(sum(at.map(c=>c.falta)))}}
-function proximos(){const out=[];keys().forEach(k=>contasMes(k).forEach(c=>{if(c.falta>0.004&&c.dt&&c.diff<=7)out.push(c)}));return out.sort((a,b)=>a.dt-b.dt||b.falta-a.falta)}
+function proximos(rec){const out=[];keys().forEach(k=>contasMes(k).concat(rec?contasMes(k,true):[]).forEach(c=>{if(c.falta>0.004&&c.dt&&c.diff<=7)out.push(c)}));return out.sort((a,b)=>a.dt-b.dt||b.falta-a.falta)}
 const matchQ=(nome,q)=>!q||nome.toLowerCase().indexOf(q.trim().toLowerCase())>=0;
 const val$=id=>{const e=$(id);return e?e.value:''};
 
@@ -1004,7 +1021,7 @@ function chartSaldo(ks,v,simv,mn){mn=mn||0;const W=760,H=280,all=v.concat(simv||
   s+='<line x1="'+F.L+'" x2="'+(W-10)+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--muted)"/>';
   if(mn>0)s+='<line x1="'+F.L+'" x2="'+(W-10)+'" y1="'+F.y(mn)+'" y2="'+F.y(mn)+'" stroke="var(--k3)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(W-12)+'" y="'+(F.y(mn)-4)+'" text-anchor="end">mínimo '+kf(mn)+'</text>';
   if(simv)s+='<polyline fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 3" points="'+simv.map((x,i)=>(F.L+F.bw*i+F.bw/2)+','+F.y(x)).join(' ')+'"/>'+simv.map((x,i)=>'<circle cx="'+(F.L+F.bw*i+F.bw/2)+'" cy="'+F.y(x)+'" r="2.5" fill="var(--blue)"/>').join('');
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Saldo acumulado por mês">'+F.g+s+xlabels(ks,F,H)+'</svg>'}
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Saldo no fim de cada mês">'+F.g+s+xlabels(ks,F,H)+'</svg>'}
 function chartStack(ks,a,b){const W=760,H=260,tot=a.map((x,i)=>x+b[i]),sc=nice(0,Math.max(...tot)),F=frame(ks.length,sc.lo,sc.hi,sc.st,W,H),w=Math.min(F.bw*0.6,30);let s='';
   ks.forEach((k,i)=>{const x=F.L+F.bw*i+F.bw/2,ya=F.y(a[i]),yb=F.y(a[i]+b[i]);
     s+='<rect x="'+(x-w/2)+'" y="'+ya+'" width="'+w+'" height="'+(F.y(0)-ya)+'" fill="var(--k2)"/><rect x="'+(x-w/2)+'" y="'+yb+'" width="'+w+'" height="'+Math.max(ya-yb,0)+'" fill="var(--k3)"/>';
@@ -1015,14 +1032,14 @@ function chartStack(ks,a,b){const W=760,H=260,tot=a.map((x,i)=>x+b[i]),sc=nice(0
 function ranges(ks,pred){const out=[];let a=-1;ks.forEach((k,i)=>{if(pred(i)){if(a<0)a=i}else if(a>=0){out.push([a,i-1]);a=-1}});if(a>=0)out.push([a,ks.length-1]);return out}
 function insights(R){const ks=R.ks,ref0=ref,n=ks.length,L=[],sd=R.saldo.map(r2);
   const neg=ranges(ks,i=>sd[i]<0);
-  if(!neg.length)L.push(['ok','O saldo acumulado fica positivo em todo o período, de <b>'+mlab(ks[0])+'</b> a <b>'+mlab(ks[n-1])+'</b>.']);
+  if(!neg.length)L.push(['ok','O saldo fica positivo no fim de todos os meses, de <b>'+mlab(ks[0])+'</b> a <b>'+mlab(ks[n-1])+'</b>.']);
   else{const mi=sd.indexOf(Math.min(...sd));
-    L.push(['bad','O pior ponto é <b>'+mlab(ks[mi])+'</b>: despesas de <b>'+brl.format(R.desp[mi])+'</b> contra receitas de <b>'+brl.format(R.rec[mi])+'</b>, e saldo acumulado de <b>'+brl.format(sd[mi])+'</b>.']);
+    L.push(['bad','O pior mês é <b>'+mlab(ks[mi])+'</b>: sai <b>'+brl.format(R.desp[mi])+'</b>, entra <b>'+brl.format(R.rec[mi])+'</b> e o mês termina com <b>'+brl.format(sd[mi])+'</b>.']);
     const tot=sum(neg.map(r=>r[1]-r[0]+1));
-    L.push(['bad','Saldo acumulado negativo em <b>'+tot+'</b> '+(tot===1?'mês':'meses')+': '+neg.map(r=>r[0]===r[1]?mlab(ks[r[0]]):mlab(ks[r[0]])+' a '+mlab(ks[r[1]])).join('; ')+'.']);
+    L.push(['bad','Saldo negativo no fim de <b>'+tot+'</b> '+(tot===1?'mês':'meses')+': '+neg.map(r=>r[0]===r[1]?mlab(ks[r[0]]):mlab(ks[r[0]])+' a '+mlab(ks[r[1]])).join('; ')+'.']);
     const last=neg[neg.length-1];
-    if(last[1]===n-1)L.push(['bad','O saldo ainda está negativo no último mês do período (<b>'+mlab(ks[n-1])+'</b>). Faltam receitas ou sobram despesas nos lançamentos.']);
-    else L.push(['ok','O saldo acumulado volta a ficar positivo em <b>'+mlab(ks[last[1]+1])+'</b> ('+brl.format(sd[last[1]+1])+') e se mantém assim até o fim do período.'])}
+    if(last[1]===n-1)L.push(['bad','O saldo ainda está negativo no último mês (<b>'+mlab(ks[n-1])+'</b>): o que entra não cobre o que sai.']);
+    else L.push(['ok','O saldo volta a ficar positivo em <b>'+mlab(ks[last[1]+1])+'</b> ('+brl.format(sd[last[1]+1])+') e se mantém assim até o fim do período.'])}
   {const mn=S.minimo||0;if(mn>0){const lo=ks.filter((k,i)=>sd[i]>=0&&sd[i]<mn);if(lo.length)L.push(['warn','<b>'+lo.length+'</b> '+(lo.length===1?'mês fica':'meses ficam')+' abaixo do saldo mínimo de <b>'+brl.format(mn)+'</b>, sem chegar a ficar negativo'+(lo.length<=8?': '+lo.map(mlab).join(', '):'')+'.'])}}
   const lastCar=R.car.map(r2).map((v,i)=>v>0?i:-1).reduce((a,b)=>Math.max(a,b),-1),lastEmp=R.emp.map(r2).map((v,i)=>v>0?i:-1).reduce((a,b)=>Math.max(a,b),-1);
   const fim=i=>i<0?'sem parcelas lançadas':i===n-1?'ainda há parcelas em '+mlab(ks[i])+', último mês do período':'última parcela em <b>'+mlab(ks[i])+'</b>';
@@ -1032,7 +1049,7 @@ function insights(R){const ks=R.ks,ref0=ref,n=ks.length,L=[],sd=R.saldo.map(r2);
   {const P=resumoPag(ks[ref]);if(P.atraso.length)L.unshift(['bad','<b>'+P.atraso.length+'</b> '+(P.atraso.length===1?'conta vencida sem pagamento':'contas vencidas sem pagamento')+' em '+mlab(ks[ref])+', somando <b>'+brl.format(P.vAtraso)+'</b>: '+P.atraso.map(c=>esc(c.x.nome)).join(', ')+'.'])}
   {const EM=S.itens.filter(x=>x.emp);if(EM.length){const sdv=r2(sum(EM.map(x=>empInfo(x).saldoDev))),jf=r2(sum(EM.map(x=>empInfo(x).jurosFut))),pm=r2(sum(EM.map(x=>x.v[ks[ref]]||0)));L.push(['warn','Empréstimos cadastrados: <b>'+EM.length+'</b>, com saldo devedor de <b>'+brl.format(sdv)+'</b> e mais <b>'+brl.format(jf)+'</b> de juros a pagar. Parcelas em '+mlab(ks[ref])+': <b>'+brl.format(pm)+'</b>.'])}}
   S.itens.filter(x=>x.emp).forEach(x=>{const I=empInfo(x);if(I.antesP)L.unshift(['bad','Empréstimo <b>'+esc(x.nome)+'</b>: '+I.antesP+' parcela(s) a pagar ficaram antes de '+mlab(ks[0])+' e foram contadas como pagas ('+brl.format(I.antesV)+'). Confira o ano da data da próxima parcela na aba Empréstimos.']);if(I.ajust)L.push(['warn','Empréstimo <b>'+esc(x.nome)+'</b>: a taxa informada ('+nf2.format(I.taxaInf)+'% a.m.) não bate com o valor contratado e a parcela; a taxa real é '+nf2.format(I.taxa)+'% a.m.'])});
-  {const F=fluxoMes(ks[ref]),ng=F.L.find(e=>e.s<0);if(ng&&!(r2(sd[ref])<0)){const prx=F.L.find(e=>e.rec&&(e.c.dt?+e.c.dt:0)>(ng.c.dt?+ng.c.dt:9e15));L.push(['warn','Em <b>'+mlab(ks[ref])+'</b> o mês fecha positivo, mas o caixa fica negativo em <b>'+(ng.c.dt?dstr(ng.c.dt):'fim do mês')+'</b> ('+brl.format(ng.s)+'), quando vence '+esc(ng.c.x.nome)+(prx?', antes de entrar '+esc(prx.c.x.nome)+' em '+dstr(prx.c.dt):'')+'. Veja o fluxo em Contas do mês.'])}}
+  {const F=fluxoMes(ks[ref]),ng=F.L.find(e=>e.s<0);if(ng&&!(r2(sd[ref])<0)){const prx=F.L.find(e=>e.rec&&(e.c.dt?+e.c.dt:0)>(ng.c.dt?+ng.c.dt:9e15));L.push(['warn','Em <b>'+mlab(ks[ref])+'</b> o mês fecha positivo, mas o dinheiro na conta fica negativo em <b>'+(ng.c.dt?dstr(ng.c.dt):'fim do mês')+'</b> ('+brl.format(ng.s)+'), quando vence '+esc(ng.c.x.nome)+(prx?', antes de entrar '+esc(prx.c.x.nome)+' em '+dstr(prx.c.dt):'')+'. Veja o fluxo em Contas do mês.'])}}
   L.push(['','Saldo ao fim do período ('+mlab(ks[n-1])+'): <b>'+brl.format(sd[n-1])+'</b>.']);
   return L}
 
@@ -1053,7 +1070,7 @@ function cfPool(dt){const P=[],lim=new Date(+dt.slice(0,4),+dt.slice(5,7)-1,+dt.
   keys().forEach(k=>S.itens.forEach(x=>{const val=x.v[k]||0,all=pays(x.id,k),recs=all.filter(r=>!r.d||r.d<=dt),raw=r2(sum(recs.map(r=>Number(r.v)||0))),s=x.cat==='RECEITA'?1:-1,due=dueDate(x,k),R=x.cat==='RECEITA';
     if(!val&&!all.length)return;const rawAll=r2(sum(all.map(r=>Number(r.v)||0))),falta=r2(val-rawAll),base={x,k,due};let dup=false;
     if(falta>0.004){const venceu=due?due<=lim:k<=dt.slice(0,7);
-      if(venceu)P.push(Object.assign({pr:1,ef:s*falta,v:falta,act:'pg',sit:(R?'Venceu':'Venceu')+(due?' em '+dstr(due):' (sem dia definido)')+' e não está marcado como '+(R?'recebido':'pago')+(raw>0?' (só parte foi marcada)':''),dica:R?'Se já caiu na conta, marque como recebido.':'Se já foi pago, marque como pago.'},base));
+      if(venceu)P.push(Object.assign({pr:1,ef:s*falta,v:falta,act:'pg',sit:(due?'Venceu em '+dstr(due):'É deste mês (sem dia definido)')+' e não está marcada como '+(R?'recebida':'paga')+(raw>0?' (só parte foi marcada)':''),dica:R?'Se o dinheiro já caiu, marque como recebido.':'Se já pagou, marque como pago.'},base));
       else if(due&&due<=ate)P.push(Object.assign({pr:4,ef:s*falta,v:falta,act:'pg',sit:'Vence em '+dstr(due)+(R?'; pode ter caído antes':'; pode ter sido pago antes'),dica:R?'Se já caiu, marque como recebido.':'Se já pagou adiantado, marque como pago.'},base))}
     const vist={};recs.forEach((r,j)=>{const v=Number(r.v)||0,ch=v.toFixed(2);
       if(vist[ch]){dup=true;P.push(Object.assign({pr:0,ef:-s*v,v,act:'edit',sit:'Lançamento repetido: há mais de um registro de '+brl.format(v)+(R?' recebido':' pago')+' nesta conta ('+dbr(r.d)+')',dica:'Se foi lançado duas vezes, apague um dos registros em Editar.'},base))}
@@ -1069,59 +1086,75 @@ function cfBusca(dif,P){const tol=0.011,out=[],used=new Set(),key=c=>c.map(e=>P.
   if(out.length<2){const T=Q.slice(0,30);for(let a=0;a<T.length&&out.length<6;a++)for(let b=a+1;b<T.length;b++)for(let c=b+1;c<T.length;c++)if(Math.abs(T[a].ef+T[b].ef+T[c].ef-dif)<=tol)add([T[a],T[b],T[c]],'ex')}
   if(!out.length){const tl=Math.max(2,Math.abs(dif)*0.03);P.filter(e=>Math.sign(e.ef)===Math.sign(dif)&&Math.abs(e.ef-dif)<=tl).sort((a,b)=>Math.abs(a.ef-dif)-Math.abs(b.ef-dif)).slice(0,4).forEach(e=>add([e],'ap'))}
   return out.slice(0,6)}
+/* hoje: saldo pelo que foi marcado + o que ainda falta entrar e sair até o fim do mês atual */
+function hojeInfo(){const h=new Date(),hj=dkey(h),k=hj.slice(0,7),ks=keys(),A=saldoApp(hj),dentro=ks.indexOf(k)>=0,hz=new Date(h.getFullYear(),h.getMonth(),h.getDate());
+  let fr=0,fp=0,nr=0,np=0,at=0,adiant=0;
+  ks.forEach(kk=>S.itens.forEach(x=>{const val=x.v[kk]||0,pg=r2(sum(pays(x.id,kk).filter(r=>!r.d||r.d<=hj).map(r=>Number(r.v)||0))),R_=x.cat==='RECEITA';
+    if(kk>k){if(pg)adiant+=(R_?1:-1)*pg;return}
+    const f=r2(val-pg);if(f<=0.004)return;if(R_){fr+=f;nr++}else{fp+=f;np++}const d=dueDate(x,kk);if(d?d<hz:kk<k)at++}));
+  fr=r2(fr);fp=r2(fp);return {hj,k,A,dentro,fr,fp,nr,np,at,adiant:r2(adiant),fim:r2(A.saldo+fr-fp),ultimo:new Date(h.getFullYear(),h.getMonth()+1,0)}}
 function renderConf(){const c=S.conf&&typeof S.conf==='object'?S.conf:null,hj=dkey(new Date()),dt=(c&&c.d)||hj,A=saldoApp(dt),prev=previstoAte(dt);
-  $('cf-app').innerHTML='<div class="l">Saldo atual pelo app'+(dt!==hj?' em '+dbr(dt):'')+'</div><div class="v '+(A.saldo<0?'neg':'')+'">'+brl.format(A.saldo)+'</div><div class="s">saldo inicial '+brl.format(A.ini)+' + recebido '+brl.format(A.rec)+' − pago '+brl.format(A.pag)+'</div>';
+  $('cf-hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  $('cf-app').innerHTML='<div class="l">Saldo '+(dt!==hj?'em '+dbr(dt):'hoje')+' pelo app</div><div class="v '+(A.saldo<0?'neg':'')+'">'+brl.format(A.saldo)+'</div><div class="s">ponto de partida '+brl.format(A.ini)+' <b class="pos">+ recebido '+brl.format(A.rec)+'</b> <b class="neg">− pago '+brl.format(A.pag)+'</b></div>';
+  {const H=hojeInfo(),P=$('cf-prev'),fm=H.ultimo.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    P.innerHTML=!H.dentro?'':kpi('Ainda vai entrar até '+fm,brl.format(H.fr),H.fr>0?'pos':'',H.nr?H.nr+(H.nr===1?' recebimento':' recebimentos')+' que ainda não marcou':'nada pendente')+
+      kpi('Ainda vai sair até '+fm,brl.format(H.fp),'',H.np?H.np+(H.np===1?' conta':' contas')+' sem marcar como paga'+(H.at?' · <b class="neg">'+H.at+' atrasada'+(H.at===1?'':'s')+'</b>':''):'nada pendente')+
+      kpi('Deve terminar '+mlab(H.k)+' com',brl.format(H.fim),H.fim<0?'neg':'pos','saldo de hoje + o que vai entrar − o que vai sair');
+    P.hidden=!H.dentro;const ini=$('cf-ini');$('cf-ini-s').innerHTML='Ponto de partida: <b>'+money(S.saldoInicial||0)+'</b> no fim de '+mlab(prevKey())+' <span class="lk">alterar</span>';if(!S.saldoInicial&&!ini.dataset.t){ini.open=true;ini.dataset.t='1'}}
   const iv=$('cf-val'),idt=$('cf-data');if(document.activeElement!==iv)iv.value=c?nf2.format(c.v):'';if(document.activeElement!==idt)idt.value=dt;$('cf-limpar').hidden=!c;
   const st=$('cf-st'),res=$('cf-res');
-  if(!c){st.className='kpi';st.innerHTML='<div class="l">Conferência</div><div class="v" style="font-size:18px!important">Aguardando</div><div class="s">Informe o saldo do banco e clique em Conferir. O app compara com o saldo acima e procura o que explica a diferença.</div>';
-    res.innerHTML='<div class="cf-ref"><div class="fact"><span>Se tudo que venceu até '+dbr(dt)+' tivesse sido pago/recebido</span><span>'+money(prev)+'</span></div></div>';return}
+  if(!c){st.className='kpi';st.innerHTML='<div class="l">Bate com o banco?</div><div class="v" style="font-size:18px!important">Ainda não conferido</div><div class="s">Depois de digitar o saldo do banco, o app compara com o saldo de hoje e, se não bater, mostra o que pode explicar a diferença.</div>';
+    res.innerHTML='';return}
   const dif=r2(c.v-A.saldo),bate=Math.abs(dif)<0.005;
   st.className='kpi '+(bate?'cf-ok':'cf-bad');
-  st.innerHTML='<div class="l">Conferência em '+dbr(dt)+'</div><div class="v '+(bate?'pos':'neg')+'">'+(bate?'Bate':(dif>0?'+':'−')+brl.format(Math.abs(dif)))+'</div><div class="s">'+(bate?'<span class="badge ok">Saldo conferido</span> o saldo do banco ('+brl.format(c.v)+') é igual ao do app.':'<span class="badge bad">Diferença</span> o banco tem '+brl.format(Math.abs(dif))+(dif>0?' a mais':' a menos')+' que o app (banco '+brl.format(c.v)+').')+'</div>';
-  const dP=r2(c.v-prev);let h='<div class="cf-ref"><div class="fact"><span>Saldo no banco (informado)</span><span>'+money(c.v)+'</span></div><div class="fact"><span>Saldo atual pelo app</span><span>'+money(A.saldo)+'</span></div>'+
-    '<div class="fact"><span>Se tudo que venceu até '+dbr(dt)+' tivesse acontecido</span><span>'+money(prev)+'</span></div><div class="fact"><span>Banco − esse previsto</span><span>'+(Math.abs(dP)<0.005?'<span class="badge ok">Bate</span>':money(dP))+'</span></div></div>';
-  if(bate){res.innerHTML=h+'<p class="foot">Tudo certo: as entradas e saídas marcadas até '+dbr(dt)+' explicam exatamente o saldo do banco.</p>';return}
+  st.innerHTML='<div class="l">Bate com o banco? <span class="sm">'+dbr(dt)+'</span></div><div class="v '+(bate?'pos':'neg')+'">'+(bate?'Sim, bate':(dif>0?'+':'−')+brl.format(Math.abs(dif)))+'</div><div class="s">'+(bate?'<span class="badge ok">Conferido</span> o banco tem '+brl.format(c.v)+', igual ao app.':'<span class="badge bad">Não bate</span> o banco tem '+brl.format(Math.abs(dif))+(dif>0?' a mais':' a menos')+' que o app.')+'</div>';
+  let h='';
+  if(bate){res.innerHTML='';return}
   const P=cfPool(dt),M=cfBusca(dif,P),nm=e=>esc(e.x.nome)+' <span class="sm">'+mlab(e.k)+'</span>',ef=v=>'<b class="'+(v<0?'neg':'pos')+'">'+(v>0?'+':'−')+brl.format(Math.abs(v))+'</b>';
   const bt=e=>e.act==='pg'?'<button class="pgbtn" type="button" data-cfpg="'+e.x.id+'|'+e.k+'">Marcar como '+(e.x.cat==='RECEITA'?'recebido':'pago')+'</button> <button class="pgbtn" type="button" data-edit="'+e.x.id+'|'+e.k+'">Editar</button>':'<button class="pgbtn" type="button" data-edit="'+e.x.id+'|'+e.k+'">Editar</button>';
   const row=e=>'<tr><td>'+nm(e)+'</td><td>'+e.sit+'<div class="sm">'+e.dica+'</div></td><td>'+ef(e.ef)+'</td><td class="nw">'+bt(e)+'</td></tr>';
-  h+='<h3>Onde pode estar a diferença de '+brl.format(Math.abs(dif))+'</h3>';
-  if(M.length){h+='<div class="scroll"><table class="num cf-tab"><thead><tr><th>Conta</th><th>O que encontrei</th><th>Efeito no saldo</th><th></th></tr></thead><tbody>'+
+  h+='<h3>O que pode explicar a diferença de '+brl.format(Math.abs(dif))+'</h3>';
+  if(M.length){h+='<div class="scroll"><table class="num cf-tab"><thead><tr><th>Conta</th><th>O que encontrei</th><th>Muda o saldo em</th><th></th></tr></thead><tbody>'+
       M.map((m,j)=>'<tr class="cf-grp"><td colspan="4"><span class="cf-tag '+m.t+'">'+(m.t==='ex'?'Explica exatamente':'Valor parecido')+'</span>'+(m.c.length>1?m.c.length+' movimentos que somam '+brl.format(Math.abs(r2(sum(m.c.map(e=>e.ef))))):'Possibilidade '+(j+1))+(m.t==='ap'?' · sobraria '+brl.format(Math.abs(r2(dif-m.c[0].ef)))+' (juros, multa, desconto ou tarifa?)':'')+'</td></tr>'+m.c.map(row).join('')).join('')+'</tbody></table></div>'}
   else h+='<p class="foot">Nenhum movimento lançado, sozinho ou somado com outros (até 3), explica exatamente essa diferença.</p>';
   const pend=P.filter(e=>e.pr<=2&&!M.some(m=>m.c.indexOf(e)>=0)).slice(0,8);
-  if(pend.length){const sp=r2(sum(pend.map(e=>e.ef)));h+='<h3>Outros pontos que mexem no saldo</h3><div class="scroll"><table class="num cf-tab"><thead><tr><th>Conta</th><th>Situação</th><th>Efeito no saldo</th><th></th></tr></thead><tbody>'+pend.map(row).join('')+'</tbody></table></div>'+
-    '<p class="foot">Se todos estes acontecerem, a diferença passa a ser de '+money(r2(dif-sp))+'.</p>'}
-  if(!A.rec&&!A.pag)h+='<p class="foot"><b>Atenção:</b> nada foi marcado como recebido ou pago até '+dbr(dt)+', então o saldo do app é só o saldo inicial. Marque em Contas do mês o que já aconteceu.</p>';
-  h+='<p class="foot">Se nada acima explicar, a diferença costuma vir de algo não lançado no app: tarifas, juros do cheque especial, rendimentos, Pix ou compras no débito. Você pode registrar como ajuste para o app ficar igual ao banco: '+
+  if(pend.length){const sp=r2(sum(pend.map(e=>e.ef)));h+='<details class="cf-out"><summary>Ver outras '+pend.length+' contas que podem mexer no saldo</summary><div class="scroll"><table class="num cf-tab"><thead><tr><th>Conta</th><th>Situação</th><th>Muda o saldo em</th><th></th></tr></thead><tbody>'+pend.map(row).join('')+'</tbody></table></div>'+
+    '<p class="foot">Se todas essas forem marcadas, a diferença passa a ser de '+money(r2(dif-sp))+'.</p></details>'}
+  if(!A.rec&&!A.pag)h+='<p class="foot"><b>Atenção:</b> nada foi marcado como recebido ou pago até '+dbr(dt)+', então o saldo do app é só o ponto de partida. Marque o que já aconteceu (aqui embaixo ou em Contas do mês).</p>';
+  h+='<p class="foot">Se nada disso explicar, a diferença costuma ser algo que não está no app: tarifa do banco, juros do cheque especial, rendimento, Pix ou compra no débito. Você pode lançar a diferença como ajuste para o app ficar igual ao banco: '+
     '<button class="ghost" type="button" id="cf-ajuste" data-arm="0">Lançar ajuste de '+(dif>0?'+':'−')+brl.format(Math.abs(dif))+'</button></p>';
   res.innerHTML=h}
 function renderResultado(){const R=calc(),i=ref,k=R.ks[i];
-  const res=r2(R.res[i]),sd=r2(R.saldo[i]);
-  $('r-kpis').innerHTML=kpi('Receitas de '+mlab(k),brl.format(R.rec[i]),'','sem saldo anterior')+kpi('Despesas',brl.format(R.desp[i]),'','cartão, crediário, empréstimos, internet…')+
-    kpi('Resultado do mês',brl.format(res),res<0?'neg':res>0?'pos':'','receitas − despesas')+
-    kpi('Saldo acumulado',brl.format(sd),sd<0?'neg':sd>0?'pos':'','<span class="badge '+(sd<0?'bad':'ok')+'">'+(sd<0?'No vermelho':'No azul')+'</span> · inclui saldo anterior de '+brl.format(R.antes[i]))+
-    kpi('Saldo realizado','<span class="'+(R.saldoReal[i]<0?'neg':'')+'">'+brl.format(R.saldoReal[i])+'</span>',R.saldoReal[i]>0?'pos':'','saldo inicial + recebido − pago nas contas até '+mlab(k))+
-    (()=>{const EM=S.itens.filter(x=>x.emp);if(!EM.length)return '';const sdv=r2(sum(EM.map(x=>empInfo(x).saldoDev)));return kpi('Saldo devedor de empréstimos',brl.format(sdv),sdv>0?'neg':'pos',EM.length+(EM.length===1?' contrato':' contratos')+' · parcelas do mês: '+brl.format(r2(sum(EM.map(x=>x.v[k]||0)))))})();
+  const res=r2(R.res[i]),sd=r2(R.saldo[i]),ant=r2(R.antes[i]),cur=ks0=>ks0;
+  $('r-h').innerHTML='Planejamento de '+mlong(k)+' <span class="sm">o que está previsto para o mês escolhido no topo</span>';
+  $('r-kpis').innerHTML=kpi('Vai entrar em '+mlab(k),brl.format(R.rec[i]),'','salários, 13º e outras entradas do mês')+kpi('Vai sair em '+mlab(k),brl.format(R.desp[i]),'','contas, cartões, crediários e parcelas do mês')+
+    kpi(res<0?'Falta no mês':'Sobra do mês',brl.format(res),res<0?'neg':res>0?'pos':'','o que entra menos o que sai em '+mlab(k))+
+    kpi('Saldo no fim de '+mlab(k),brl.format(sd),sd<0?'neg':sd>0?'pos':'','<span class="badge '+(sd<0?'bad':'ok')+'">'+(sd<0?'Negativo':'Positivo')+'</span> começa o mês com '+brl.format(ant)+(res<0?' e tira a falta':' e soma a sobra'))+
+    (()=>{const EM=S.itens.filter(x=>x.emp);if(!EM.length)return '';const sdv=r2(sum(EM.map(x=>empInfo(x).saldoDev)));return kpi('Ainda deve de empréstimos',brl.format(sdv),sdv>0?'neg':'pos',EM.length+(EM.length===1?' contrato':' contratos')+' · parcelas de '+mlab(k)+': '+brl.format(r2(sum(EM.map(x=>x.v[k]||0)))))})();
+  {const H=hojeInfo(),nt=$('r-nota');nt.hidden=true;
+    if(H.dentro&&H.k===k&&Math.abs(r2(H.fim-sd))>0.005){nt.hidden=false;const ad=r2(H.adiant);
+      nt.innerHTML='Pelo que já aconteceu, '+mlab(k)+' deve terminar com <b>'+money(H.fim)+'</b> (veja "Seu dinheiro hoje"). A diferença de '+brl.format(Math.abs(r2(H.fim-sd)))+' para o planejamento vem de '+
+        (Math.abs(r2(H.fim-sd-ad))<0.01?'contas de meses seguintes que você já '+(ad<0?'pagou':'recebeu')+' adiantado':'pagamentos ou recebimentos com data diferente do mês da conta')+'.'}}
   const tsum=(t,kk)=>r2(S.itens.filter(x=>tipoKey(x)===t&&x.cat!=='RECEITA').reduce((a,x)=>a+(x.v[kk]||0),0)),parts=TDESP.map((t,j)=>[t[0],t[1],tsum(t[0],k),PAL[j%PAL.length]]).filter(p=>p[2]>0),tot=R.desp[i];
   $('r-comp').innerHTML=tot>0?'<div class="stackbar" role="img" aria-label="Composição das despesas">'+parts.map(p=>'<span style="width:'+(p[2]/tot*100)+'%;background:'+p[3]+'"></span>').join('')+'</div><div class="leg num">'+
     parts.map(p=>'<div><i style="background:'+p[3]+'"></i><span class="n">'+p[1]+'</span><b>'+brl.format(p[2])+'</b><span class="p">'+pf.format(p[2]/tot)+'</span></div>').join('')+
     '<div><span class="n"><b>Total de despesas</b></span><b>'+brl.format(tot)+'</b><span class="p"></span></div></div>':'<div class="empty">Sem despesas lançadas em '+mlab(k)+'.</div>';
   const tr=sum(R.rec),td=sum(R.desp);
-  $('r-pan').innerHTML='<tbody>'+[['Receitas no período',brl.format(tr)]].concat(TREC.concat([['RECEITA','Outras receitas']]).map(t=>[' • '+t[1],r2(sum(R.ks.map(kk=>S.itens.filter(x=>tipoKey(x)===t[0]&&x.cat==='RECEITA').reduce((a,x)=>a+(x.v[kk]||0),0))))]).filter(r=>r[1]>0).map(r=>[r[0],brl.format(r[1])])).concat(TDESP.map(t=>[t[1],r2(sum(R.ks.map(kk=>S.itens.filter(x=>tipoKey(x)===t[0]&&x.cat!=='RECEITA').reduce((a,x)=>a+(x.v[kk]||0),0))))]).filter(r=>r[1]>0).map(r=>[r[0],brl.format(r[1])])).concat([
-    ['Despesas no período',brl.format(td)],['Meses com saldo negativo',R.saldo.filter(v=>r2(v)<0).length+' de '+R.ks.length]]).concat((S.minimo||0)>0?[['Meses abaixo do mínimo ('+brl.format(S.minimo)+')',R.saldo.filter(v=>r2(v)>=0&&r2(v)<S.minimo).length+' de '+R.ks.length]]:[]).map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+
-    '</tbody><tfoot><tr><td>Saldo ao fim do período</td><td>'+money(R.saldo[R.ks.length-1])+'</td></tr></tfoot>';
-  {const PX=proximos(),sh=PX.slice(0,8);
-    $('r-prox').innerHTML=sh.length?'<div class="scroll"><table class="num"><thead><tr><th>Credor</th><th>Vencimento</th><th>Situação</th><th>Falta pagar</th><th></th></tr></thead><tbody>'+sh.map(c=>'<tr'+(c.atraso?' class="late"':'')+'><td>'+esc(c.x.nome)+' <span class="sm">'+mlab(c.k)+'</span></td><td>'+dstr(c.dt)+'</td><td>'+
-      (c.atraso?'<span class="badge bad">Em atraso ('+(-c.diff)+(c.diff===-1?' dia)':' dias)')+'</span>':c.diff===0?'<span class="badge warn">vence hoje</span>':'<span class="muted">em '+c.diff+(c.diff===1?' dia':' dias')+'</span>')+(c.st==='parcial'?' <span class="badge warn">Parcial</span>':'')+'</td><td><b>'+brl.format(c.falta)+'</b></td>'+
-      '<td><button class="pgbtn" type="button" data-pg="'+c.x.id+'|'+c.k+'">Pagar restante</button> <button class="pgbtn" type="button" data-edit="'+c.x.id+'|'+c.k+'">Editar</button></td></tr>').join('')+'</tbody></table></div>'+
-      (PX.length>sh.length?'<p class="foot" style="margin-top:6px">Mais '+(PX.length-sh.length)+' conta'+(PX.length-sh.length===1?'':'s')+' na aba Contas do mês.</p>':''):'<div class="empty">Nada vence nos próximos 7 dias e não há contas em atraso.</div>'}
+  $('r-pan').innerHTML='<tbody>'+[['Total que entra no período',brl.format(tr)]].concat(TREC.concat([['RECEITA','Outras receitas']]).map(t=>[' • '+t[1],r2(sum(R.ks.map(kk=>S.itens.filter(x=>tipoKey(x)===t[0]&&x.cat==='RECEITA').reduce((a,x)=>a+(x.v[kk]||0),0))))]).filter(r=>r[1]>0).map(r=>[r[0],brl.format(r[1])])).concat(TDESP.map(t=>[t[1],r2(sum(R.ks.map(kk=>S.itens.filter(x=>tipoKey(x)===t[0]&&x.cat!=='RECEITA').reduce((a,x)=>a+(x.v[kk]||0),0))))]).filter(r=>r[1]>0).map(r=>[r[0],brl.format(r[1])])).concat([
+    ['Total que sai no período',brl.format(td)],['Meses que terminam no negativo',R.saldo.filter(v=>r2(v)<0).length+' de '+R.ks.length]]).concat((S.minimo||0)>0?[['Meses abaixo do mínimo ('+brl.format(S.minimo)+')',R.saldo.filter(v=>r2(v)>=0&&r2(v)<S.minimo).length+' de '+R.ks.length]]:[]).map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+
+    '</tbody><tfoot><tr><td>Saldo no fim de '+mlab(R.ks[R.ks.length-1])+'</td><td>'+money(R.saldo[R.ks.length-1])+'</td></tr></tfoot>';
+  {const PX=proximos(true),sh=PX.slice(0,10);
+    $('r-prox').innerHTML=sh.length?'<div class="scroll"><table class="num"><thead><tr><th>Conta</th><th></th><th>Data</th><th>Situação</th><th>Valor que falta</th><th></th></tr></thead><tbody>'+sh.map(c=>{const R_=c.x.cat==='RECEITA';return '<tr'+(c.atraso?' class="late"':'')+'><td>'+esc(c.x.nome)+' <span class="sm">'+mlab(c.k)+'</span></td><td><span class="r-tag '+(R_?'in':'out')+'">'+(R_?'Entra':'Sai')+'</span></td><td>'+dstr(c.dt)+'</td><td>'+
+      (c.atraso?'<span class="badge bad">'+(R_?'Atrasada':'Atrasada')+' há '+(-c.diff)+(c.diff===-1?' dia':' dias')+'</span>':c.diff===0?'<span class="badge warn">'+(R_?'é hoje':'vence hoje')+'</span>':'<span class="muted">daqui a '+c.diff+(c.diff===1?' dia':' dias')+'</span>')+(c.st==='parcial'?' <span class="badge warn">só parte '+(R_?'recebida':'paga')+'</span>':'')+'</td><td><b>'+brl.format(c.falta)+'</b></td>'+
+      '<td class="nw"><button class="pgbtn" type="button" data-pg="'+c.x.id+'|'+c.k+'">'+(R_?'Marcar recebido':'Marcar pago')+'</button> <button class="pgbtn" type="button" data-edit="'+c.x.id+'|'+c.k+'">Editar</button></td></tr>'}).join('')+'</tbody></table></div>'+
+      (PX.length>sh.length?'<p class="foot" style="margin-top:6px">Mais '+(PX.length-sh.length)+' conta'+(PX.length-sh.length===1?'':'s')+' na aba Contas do mês.</p>':''):'<div class="empty">Nada para pagar ou receber nos próximos 7 dias, e nada atrasado.</div>'}
   $('r-ins').innerHTML=insights(R).map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('');
 }
 
 /* ---------- Projeção ---------- */
 function simR(){const on=sim.extra||sim.aporte||sim.quit;return on?calc({extra:sim.extra,de:sim.de,aporte:sim.aporte,em:sim.em,quit:sim.quit}):null}
 function renderProjecao(){const R=calc();$('c-rd').innerHTML=chartGroup(R.ks,R.rec,R.desp);$('c-saldo').innerHTML=chartSaldo(R.ks,R.saldo,null,S.minimo||0);$('lg-min').hidden=!(S.minimo>0);
-  let h='<thead><tr><th>Mês</th><th>Receitas</th><th>Fixos</th><th>Cartões</th><th>Empréstimos</th><th>Despesas</th><th>Resultado</th><th>Saldo anterior</th><th>Saldo acumulado</th></tr></thead><tbody>';
+  let h='<thead><tr><th>Mês</th><th>Receitas</th><th>Fixos</th><th>Cartões</th><th>Empréstimos</th><th>Despesas</th><th>Sobra / falta</th><th>Começa o mês com</th><th>Termina o mês com</th></tr></thead><tbody>';
   R.ks.forEach((k,i)=>h+='<tr><td>'+mlab(k)+'</td><td>'+brl.format(R.rec[i])+'</td><td>'+brl.format(R.fix[i])+'</td><td>'+brl.format(R.car[i])+'</td><td>'+brl.format(R.emp[i])+'</td><td>'+brl.format(R.desp[i])+'</td><td>'+money(R.res[i])+'</td><td>'+money(R.antes[i])+'</td><td><b class="'+((S.minimo||0)>0&&r2(R.saldo[i])>=0&&r2(R.saldo[i])<S.minimo?'amb':'')+'">'+money(R.saldo[i])+'</b></td></tr>');
   h+='</tbody><tfoot><tr><td>Total</td><td>'+brl.format(sum(R.rec))+'</td><td>'+brl.format(sum(R.fix))+'</td><td>'+brl.format(sum(R.car))+'</td><td>'+brl.format(sum(R.emp))+'</td><td>'+brl.format(sum(R.desp))+'</td><td>'+money(sum(R.res))+'</td><td></td><td>'+money(R.saldo[R.ks.length-1])+'</td></tr></tfoot>';
   $('t-proj').innerHTML=h}
@@ -1173,7 +1206,7 @@ function stFl(e){const c=e.c;return c.st==='pago'?'<span class="badge ok">'+(e.r
 function renderFluxo(k){const F=fluxoMes(k),ng=F.L.filter(e=>e.s<0),filt=filtroAtivo(),vis=new Set(fcontas(contasMes(k,true)).concat(fcontas(contasMes(k))).map(c=>c.x.id)),FL=filt?F.L.filter(e=>vis.has(e.c.x.id)):F.L;$('h-flx').textContent='Fluxo de '+mlong(k)+': recebimentos x vencimentos';
   const te=r2(sum(F.L.filter(e=>e.rec).map(e=>e.c.val))),ts=r2(sum(F.L.filter(e=>!e.rec).map(e=>e.c.val))),mn=F.L.length?Math.min(F.ini,...F.L.map(e=>e.s)):F.ini;
   $('r-flx').innerHTML=F.L.length?'<div class="kpis num" style="margin-bottom:10px">'+kpi('Entradas previstas',brl.format(te),'pos',F.L.filter(e=>e.rec).length+' lançamento(s)')+kpi('Saídas previstas',brl.format(ts),'',F.L.filter(e=>!e.rec).length+' conta(s)')+kpi('Menor saldo no mês',brl.format(mn),mn<0?'neg':'pos',ng.length?'fica negativo em '+(ng[0].c.dt?dstr(ng[0].c.dt):'fim do mês'):'nunca fica negativo')+kpi('Saldo ao fim do mês',brl.format(F.fim),F.fim<0?'neg':'pos','começa em '+brl.format(F.ini))+'</div>'+(filt?'<p class="foot" style="margin:-4px 0 10px">Com filtro ativo, a tabela abaixo mostra só os movimentos filtrados; estes indicadores e o saldo previsto continuam considerando o mês inteiro.</p>':'')+
-    (ng.length?'<ul class="insights" style="margin-bottom:10px"><li class="bad">O caixa fica negativo a partir de <b>'+(ng[0].c.dt?dstr(ng[0].c.dt):'fim do mês')+'</b>, com a conta <b>'+esc(ng[0].c.x.nome)+'</b>. Considere antecipar recebimentos, negociar a data ou pagar depois da próxima entrada.</li></ul>':''):'';
+    (ng.length?'<ul class="insights" style="margin-bottom:10px"><li class="bad">O dinheiro na conta fica negativo a partir de <b>'+(ng[0].c.dt?dstr(ng[0].c.dt):'fim do mês')+'</b>, com a conta <b>'+esc(ng[0].c.x.nome)+'</b>. Considere antecipar recebimentos, negociar a data ou pagar depois da próxima entrada.</li></ul>':''):'';
   $('t-flx').innerHTML=F.L.length?'<thead><tr><th>Data</th><th>Movimento</th><th>Descrição</th><th>Valor</th><th>Situação</th><th>Saldo previsto</th><th></th></tr></thead><tbody><tr><td>—</td><td colspan="4">Saldo trazido do mês anterior'+(filt?' <span class="muted">· filtro ativo: '+FL.length+' de '+F.L.length+' movimentos (o saldo previsto considera todos)</span>':'')+'</td><td>'+money(F.ini)+'</td><td></td></tr>'+
     (FL.length?'':'<tr><td colspan="7" class="empty">Nenhum movimento do fluxo corresponde ao filtro.</td></tr>')+FL.map(e=>{const id=e.c.x.id+'|'+k;return '<tr class="'+(e.rec?'flin':'')+(e.s<0?' flneg':'')+'"><td>'+(e.c.dt?dstr(e.c.dt):'<span class="muted">sem data</span>')+'</td><td>'+(e.rec?'<span class="pos">Entrada</span>':'Saída')+'</td><td style="text-align:left;white-space:normal">'+esc(e.c.x.nome)+' <span class="tag">'+tipoLab(e.c.x)+'</span>'+(obsOf(e.c.x,k)?'<div class="muted" style="font-size:11px">'+esc(obsOf(e.c.x,k))+'</div>':'')+'</td><td>'+(e.rec?'+':'−')+brl.format(e.c.val)+'</td><td>'+stFl(e)+'</td><td><b>'+money(e.s)+'</b></td><td><button class="pgbtn'+(e.c.st==='pago'?' on':'')+'" type="button" data-pg="'+id+'">'+(e.c.st==='pago'?(e.rec?'Recebido ✓ (desfazer)':'Pago ✓ (desfazer)'):(e.rec?'Receber':'Pagar'))+'</button> <button class="pgbtn" type="button" data-edit="'+id+'">Editar</button></td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="empty">Nenhum lançamento em '+mlab(k)+'.</td></tr></tbody>'}
 function renderContas(){const ks=keys(),k=ks[ref];renderFluxo(k);
@@ -1323,9 +1356,9 @@ function renderPrior(){const P=prioData(ref),k=P.k,neg=[];ranges(P.ks,j=>r2(P.R.
   const al=[];
   if(P.faltaDesp<=0.004)al.push(['ok','Todas as contas de '+mlab(k)+' já estão pagas ou não há contas lançadas.']);
   else if(P.deficit>0.004)al.push(['bad','Faltam <b>'+brl.format(P.deficit)+'</b> para pagar tudo em '+mlab(k)+'. Siga a ordem abaixo: o que couber no caixa é pago na sequência, e o restante deve ser <b>negociado ou adiado</b>.']);
-  else al.push(['ok','O caixa cobre todas as contas de '+mlab(k)+', com sobra de <b>'+brl.format(P.sobra)+'</b>.'+(P.first?' Atenção ao prazo: pagando por data de vencimento, o caixa fica negativo em <b>'+P.first.d+'/'+k.slice(5)+'</b> até entrarem as próximas receitas. Veja a linha do tempo abaixo.':'')]);
+  else al.push(['ok','O caixa cobre todas as contas de '+mlab(k)+', com sobra de <b>'+brl.format(P.sobra)+'</b>.'+(P.first?' Atenção ao prazo: pagando por data de vencimento, o dinheiro na conta fica negativo em <b>'+P.first.d+'/'+k.slice(5)+'</b> até entrarem as próximas receitas. Veja a linha do tempo abaixo.':'')]);
   if(P.deficit<=0.004&&P.first===null&&P.faltaDesp>0.004&&false)al.length=0;
-  if(neg.length)al.push(['warn','Meses com saldo acumulado negativo no período: <b>'+neg.join('; ')+'</b>. Troque o mês de referência para ver a ordem de cada um.']);
+  if(neg.length)al.push(['warn','Meses que terminam com saldo negativo: <b>'+neg.join('; ')+'</b>. Troque o mês de referência para ver a ordem de cada um.']);
   $('pr-alert').innerHTML='<ul class="insights" style="margin-bottom:12px">'+al.map(a=>'<li class="'+a[0]+'">'+a[1]+'</li>').join('')+'</ul>';
   $('pr-kpis').innerHTML=kpi('Saldo anterior',brl.format(P.antes),P.antes<0?'neg':'','trazido do mês anterior')+kpi('Receitas previstas',brl.format(P.recPrev),'',brl.format(P.recRec)+' já recebido')+kpi('Falta pagar',brl.format(P.faltaDesp),P.faltaDesp>0?'':'pos','de '+brl.format(P.despTot)+' em contas')+kpi(P.deficit>0.004?'Déficit do mês':'Sobra do mês',brl.format(P.deficit>0.004?P.deficit:P.sobra),P.deficit>0.004?'neg':'pos','caixa disponível: '+brl.format(P.fundos))+kpi('Menor saldo no mês',brl.format(P.min),P.min<0?'neg':'','pagando por data de vencimento');
   const A={pagar:['ok','Pagar integral'],parcial:['warn','Pagar parcial'],adiar:['bad','Negociar / adiar']};
@@ -1337,8 +1370,8 @@ function renderRealizado(){const R=calc(),ks=R.ks,i=ref,k=ks[i],up=a=>r2(sum(a.s
   const rp=up(R.rec),rr=up(R.recReal),dp=up(R.desp),dr=up(R.despReal),dif=r2(R.saldoReal[i]-R.saldo[i]);
   $('x-kpis').innerHTML=kpi('Recebido (até '+mlab(k)+')',brl.format(rr),'pos','previsto: '+brl.format(rp)+(rp>0?' · '+pf.format(rr/rp):''))+
     kpi('Pago (até '+mlab(k)+')',brl.format(dr),'','previsto: '+brl.format(dp)+(dp>0?' · '+pf.format(dr/dp):''))+
-    kpi('Saldo real em '+mlab(k),'<span class="'+(R.saldoReal[i]<0?'neg':'')+'">'+brl.format(R.saldoReal[i])+'</span>',R.saldoReal[i]>0?'pos':'','recebido − pago acumulado')+
-    kpi('Saldo projetado',brl.format(R.saldo[i]),R.saldo[i]<0?'neg':'','real − projetado: '+brl.format(dif));
+    kpi('Saldo pelas contas quitadas até '+mlab(k),'<span class="'+(R.saldoReal[i]<0?'neg':'')+'">'+brl.format(R.saldoReal[i])+'</span>',R.saldoReal[i]>0?'pos':'','ponto de partida + recebido − pago nas contas até '+mlab(k))+
+    kpi('Saldo previsto no fim de '+mlab(k),brl.format(R.saldo[i]),R.saldo[i]<0?'neg':'','diferença entre os dois: '+brl.format(dif));
   $('c-xr').innerHTML=chartGroup(ks,R.rec,R.recReal,'var(--k1)','var(--green)','Receitas previstas e recebidas por mês');
   $('c-xd').innerHTML=chartGroup(ks,R.desp,R.despReal,'var(--k1)','var(--k2)','Despesas previstas e pagas por mês');
   let h='<thead><tr><th>Mês</th><th>Receita prevista</th><th>Recebido</th><th>Despesa prevista</th><th>Pago</th><th>Resultado previsto</th><th>Resultado real</th><th>Saldo projetado</th><th>Saldo real</th><th>Real − projetado</th></tr></thead><tbody>';
@@ -1370,7 +1403,7 @@ function updateGrid(){const R=calc(),n=R.ks.length,set=(t,v,sg)=>{const el=docum
 /* ---------- cabeçalho, selects e formulário ---------- */
 function opts(sel,val){const ks=keys();sel.innerHTML=ks.map((k,i)=>'<option value="'+i+'">'+mlab(k)+'</option>').join('');sel.value=String(Math.min(val,ks.length-1))}
 function prevKey(){const y=+S.inicio.slice(0,4),m=+S.inicio.slice(5,7)-1;return m===0?(y-1)+'-12':y+'-'+String(m).padStart(2,'0')}
-function renderHead(){const ks=keys();{const pk=prevKey();$('saldo-ant-t').textContent='Saldo de '+mlab(pk)+' (mês anterior), que entra em '+mlab(ks[0])+' (R$)';const e=$('saldo-ant');if(document.activeElement!==e)e.value=S.saldoInicial?nf2.format(S.saldoInicial):''}$('periodo').textContent='Período: '+mlong(ks[0])+' a '+mlong(ks[ks.length-1])+' · '+ks.length+' meses · valores em R$';
+function renderHead(){const ks=keys();{const pk=prevKey();$('saldo-ant-t').textContent='Quanto tinha no banco no fim de '+mlab(pk)+' (R$)';$('saldo-ant-d').innerHTML='É o ponto de partida: o dinheiro na conta antes de pagar ou receber qualquer conta de <b>'+mlab(ks[0])+'</b>. O que você marcar como pago ou recebido a partir daí entra no saldo de hoje.';const e=$('saldo-ant');if(document.activeElement!==e)e.value=S.saldoInicial?nf2.format(S.saldoInicial):''}$('periodo').textContent='Período: '+mlong(ks[0])+' a '+mlong(ks[ks.length-1])+' · '+ks.length+' meses · valores em R$';
   const f=$('f-mes').value;opts($('ref'),ref);opts($('s-de'),sim.de);{const D=S.itens.filter(x=>x.cat==='CARTAO'||x.cat==='EMPRESTIMO'),q=$('s-qid');q.innerHTML='<option value="">— nenhum —</option>'+D.map(x=>'<option value="'+x.id+'">'+esc(x.nome)+'</option>').join('');q.value=sim.quit&&D.some(x=>x.id===sim.quit.id)?sim.quit.id:'';if(!q.value)sim.quit=null;opts($('s-qem'),sim.quit?sim.quit.em:ref)}
   opts($('s-em'),sim.em);{const dq=$('d-quita'),v=dq.value;dq.innerHTML='<option value="">Qualquer mês</option>'+ks.map((k,i)=>'<option value="'+i+'">'+mlab(k)+'</option>').join('');dq.value=v!==''&&+v<ks.length?v:'';[['g-de',0],['g-ate',ks.length-1]].forEach(a=>{const s=$(a[0]),cv=s.value,wasLast=s.dataset.last!==undefined&&cv===s.dataset.last&&a[0]==='g-ate';s.innerHTML=ks.map((k,i)=>'<option value="'+i+'">'+mlab(k)+'</option>').join('');s.value=(!wasLast&&cv!==''&&+cv<ks.length)?cv:String(a[1]);s.dataset.last=String(ks.length-1)})}opts($('f-mes'),f===''?ref:+f);$('undo').hidden=!hasPrev();fillNames();if(document.activeElement!==$('minimo'))$('minimo').value=S.minimo?nf2.format(S.minimo):'';{const P=resumoPag(ks[ref]),c=$('t-contas-n');c.hidden=!P.atraso.length;c.textContent=P.atraso.length;c.title=P.atraso.length+' em atraso';$('t-contas').setAttribute('aria-label','Contas do mês'+(P.atraso.length?' ('+P.atraso.length+' em atraso)':''))}}
 const PARTES=['1ª PARCELA','2ª PARCELA','ADIANTAMENTO','SALDO DO MÊS','13º - 1ª PARCELA','13º - 2ª PARCELA','FÉRIAS','PLR','PARCELA ÚNICA'];
@@ -1426,7 +1459,7 @@ $('cf-res').addEventListener('click',e=>{const pb=e.target.closest('[data-cfpg]'
     const c=S.conf;if(!c)return;const A=saldoApp(c.d),dif=r2(c.v-A.saldo);if(Math.abs(dif)<0.005)return;const ks=keys();let k=c.d.slice(0,7);if(ks.indexOf(k)<0)k=ks[Math.max(0,Math.min(ks.length-1,ks[0]>k?0:ks.length-1))];
     savePrev();const nome='AJUSTE DE CONFERÊNCIA '+dbr(c.d),it={id:newId(),cat:dif>0?'RECEITA':'FIXO',tipo:dif>0?'RECEITA':'FIXO',nome,base:nome,v:{},o:{}};it.v[k]=Math.abs(dif);it.o[k]='Diferença entre o saldo do banco e o do app na conferência de '+dbr(c.d);
     S.itens.push(it);S.pagos[pkey(it.id,k)]=[{d:c.d,v:Math.abs(dif)}];persist();renderAll();toast('Ajuste lançado ('+(dif>0?'receita':'despesa')+' de '+brl.format(Math.abs(dif))+' em '+mlab(k)+'). Agora o app bate com o banco.','ok')}});
-$('saldo-ant').addEventListener('change',()=>{const raw=$('saldo-ant').value.trim(),v=raw===''?0:num(raw);const m=$('saldo-msg');if(isNaN(v)){m.className='msg err';m.textContent='Valor inválido.';return}savePrev();S.saldoInicial=r2(v);persist();renderAll();m.className='msg ok';m.textContent=S.saldoInicial?'Saldo anterior de '+brl.format(S.saldoInicial)+' aplicado a '+mlab(keys()[0])+'.':'Saldo anterior zerado.';setTimeout(()=>{m.textContent=''},5000)});
+$('saldo-ant').addEventListener('change',()=>{const raw=$('saldo-ant').value.trim(),v=raw===''?0:num(raw);const m=$('saldo-msg');if(isNaN(v)){m.className='msg err';m.textContent='Valor inválido.';return}savePrev();S.saldoInicial=r2(v);persist();renderAll();m.className='msg ok';m.textContent=S.saldoInicial?'Ponto de partida atualizado para '+brl.format(S.saldoInicial)+'.':'Ponto de partida zerado.';setTimeout(()=>{m.textContent=''},5000)});
 $('minimo').addEventListener('change',()=>{const v=num($('minimo').value);savePrev();S.minimo=v>0?r2(v):0;persist();renderAll();{const m=$('min-msg');m.textContent=S.minimo?'Saldo mínimo definido em '+brl.format(S.minimo)+'.':'Meta de saldo mínimo desligada.';setTimeout(()=>{m.textContent=''},5000)}});
 let fmode='desp';
 function setMode(m){fmode=m;const L=m==='rec'?TREC:TDESP,cur=$('f-tipo').value;$('f-tipo').innerHTML=L.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('');$('f-tipo').value=L.some(t=>t[0]===cur)?cur:L[0][0];
@@ -1558,7 +1591,7 @@ function buildReport(){const R=calc(),ks=R.ks,i=ref,k=ks[i],P=resumoPag(k),PR=re
     '</tbody><tfoot><tr><td colspan="3">Total</td><td>'+brl.format(sum(V.map(c=>c.val)))+'</td><td>'+brl.format(sum(V.map(c=>c.pg)))+'</td><td>'+brl.format(sum(V.map(c=>c.falta)))+'</td></tr></tfoot></table>':'<p class="foot">Nenhum lançamento neste mês.</p>';
   const sec=(t,b)=>'<section class="rsec"><h2>'+t+'</h2>'+b+'</section>';
   let h='<div class="rhead"><h1>DIAGNÓSTICO FINANCEIRO</h1><div class="sub">Período: '+mlong(ks[0])+' a '+mlong(ks[ks.length-1])+' · Mês de referência: '+mlong(k)+' · Gerado em '+gen+'</div></div>';
-  h+=sec('Resultado de '+mlong(k),'<div class="kpis num">'+kpi('Receitas',brl.format(R.rec[i]))+kpi('Despesas',brl.format(R.desp[i]))+kpi('Resultado do mês','<span class="'+(r2(R.res[i])<0?'neg':'')+'">'+brl.format(R.res[i])+'</span>')+kpi('Saldo acumulado','<span class="'+(r2(R.saldo[i])<0?'neg':'')+'">'+brl.format(R.saldo[i])+'</span>')+kpi('Saldo real','<span class="'+(R.saldoReal[i]<0?'neg':'')+'">'+brl.format(R.saldoReal[i])+'</span>','','recebido − pago')+'</div>');
+  h+=sec('Resultado de '+mlong(k),'<div class="kpis num">'+kpi('Vai entrar',brl.format(R.rec[i]))+kpi('Vai sair',brl.format(R.desp[i]))+kpi(r2(R.res[i])<0?'Falta no mês':'Sobra do mês','<span class="'+(r2(R.res[i])<0?'neg':'')+'">'+brl.format(R.res[i])+'</span>')+kpi('Saldo no fim do mês','<span class="'+(r2(R.saldo[i])<0?'neg':'')+'">'+brl.format(R.saldo[i])+'</span>')+(()=>{const H=hojeInfo();return kpi('Saldo hoje pelo app','<span class="'+(H.A.saldo<0?'neg':'')+'">'+brl.format(H.A.saldo)+'</span>','','em '+dbr(H.hj)+': ponto de partida + recebido − pago')})()+'</div>');
   {const rows=[].concat(TREC.concat([['RECEITA','Outras receitas']]).map(t=>['Receita',t[1],t[0]]),TDESP.map(t=>['Despesa',t[1],t[0]])).map(a=>[a[0],a[1],r2(S.itens.filter(x=>tipoKey(x)===a[2]&&(x.cat==='RECEITA')===(a[0]==='Receita')).reduce((s,x)=>s+(x.v[k]||0),0))]).filter(r=>r[2]>0);
     h+=sec('Lançamentos de '+mlong(k)+' por tipo',rows.length?'<table class="num"><thead><tr><th>Natureza</th><th>Tipo</th><th>Valor</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+brl.format(r[2])+'</td></tr>').join('')+'</tbody></table>':'<p class="foot">Nenhum lançamento neste mês.</p>')}
   {const E=emprestItems('emp'),hj=new Date();hj.setHours(0,0,0,0);if(E.length){const et=r2(sum(E.map(o=>o.tot))),ep=r2(sum(E.map(o=>o.pago)));
@@ -1573,8 +1606,8 @@ function buildReport(){const R=calc(),ks=R.ks,i=ref,k=ks[i],P=resumoPag(k),PR=re
     D.map(d=>'<tr><td>'+esc(d.x.nome)+'</td><td>'+tipoLab(d.x)+'</td><td>'+brl.format(d.atual)+'</td><td>'+brl.format(d.rest)+'</td><td>'+(tot>0?pf.format(d.rest/tot):'—')+'</td><td>'+(d.last<i?'Quitado':continua(d.x,d.last)?'continua após '+mlab(ks[d.last]):mlab(ks[d.last]))+'</td></tr>').join('')+
     '</tbody><tfoot><tr><td colspan="3">Total</td><td>'+brl.format(tot)+'</td><td></td><td></td></tr></tfoot></table>');
   h+=sec('Receitas e despesas por mês','<div class="chart">'+chartGroup(ks,R.rec,R.desp)+'</div>');
-  h+=sec('Saldo acumulado','<div class="chart">'+chartSaldo(ks,R.saldo,null,S.minimo||0)+'</div>');
-  h+=sec('Projeção mês a mês','<table class="num"><thead><tr><th>Mês</th><th>Receitas</th><th>Despesas</th><th>Resultado</th><th>Saldo acumulado</th><th>Saldo real</th></tr></thead><tbody>'+
+  h+=sec('Saldo no fim de cada mês','<div class="chart">'+chartSaldo(ks,R.saldo,null,S.minimo||0)+'</div>');
+  h+=sec('Projeção mês a mês','<table class="num"><thead><tr><th>Mês</th><th>Receitas</th><th>Despesas</th><th>Sobra / falta</th><th>Saldo no fim do mês</th><th>Pelas contas quitadas</th></tr></thead><tbody>'+
     ks.map((m,j)=>'<tr><td>'+mlab(m)+'</td><td>'+brl.format(R.rec[j])+'</td><td>'+brl.format(R.desp[j])+'</td><td>'+money(R.res[j])+'</td><td><b>'+money(R.saldo[j])+'</b></td><td>'+(j>i&&R.recReal[j]===0&&R.despReal[j]===0?'—':money(R.saldoReal[j]))+'</td></tr>').join('')+'</tbody></table>');
   h+='<div class="rfoot">© 2026 Leonardo Lima. Todos os direitos reservados.</div>';
   $('relatorio').innerHTML=h}
